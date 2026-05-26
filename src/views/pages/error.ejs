@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<div class="auth-wrapper">
+  <div class="auth-card text-center">
+    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+    <h2><%= statusCode || 500 %></h2>
+    <p class="text-muted"><%= message %></p>
+    <a href="/" class="btn btn-primary mt-3">Go Home</a>
+  </div>
+</div>
+<%- include('../partials/scripts') %>

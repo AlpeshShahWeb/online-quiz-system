@@ -1,0 +1,151 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      
+      <!-- Page Header -->
+      <div class="mb-4">
+        <h1 class="h3 mb-0">Subscription Plans</h1>
+        <p class="text-muted mb-0">Manage the global subscription levels and limits for tenant institutes.</p>
+      </div>
+
+      <!-- Plan Cards Grid -->
+      <div class="row g-4 mb-5">
+        <% if (!plans || plans.length === 0) { %>
+          <div class="col-12 text-center py-5">
+            <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+            <p class="text-muted mb-0">No subscription plans configured in the system.</p>
+          </div>
+        <% } else { %>
+          <% plans.forEach(plan => { %>
+            <div class="col-xl-4 col-md-6">
+              <div class="card h-100 shadow-sm border-0 rounded-4 transition-card overflow-hidden">
+                <!-- Color bar depending on plan tier -->
+                <div class="py-1 <%= plan.name.toLowerCase() === 'enterprise' ? 'bg-danger' : (plan.name.toLowerCase() === 'standard' ? 'bg-primary' : 'bg-secondary') %>"></div>
+                
+                <div class="card-body p-4 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                      <h4 class="fw-bold mb-1"><%= plan.name %></h4>
+                      <p class="text-muted small mb-0"><%= plan.description || 'No description provided.' %></p>
+                    </div>
+                    <% if (plan.isActive) { %>
+                      <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded-pill small fw-semibold">Active</span>
+                    <% } else { %>
+                      <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 rounded-pill small fw-semibold">Inactive</span>
+                    <% } %>
+                  </div>
+
+                  <div class="my-4">
+                    <h2 class="fw-extrabold mb-0">
+                      &#8377; <%= parseFloat(plan.price).toFixed(2) %>
+                      <span class="fs-6 text-muted fw-normal">/ <%= plan.durationDays %> Days </span>
+                    </h2>
+                  </div>
+
+                  <hr class="text-muted opacity-25">
+
+                  <!-- Plan Limits / Features -->
+                  <ul class="list-unstyled my-3 flex-grow-1">
+                    <li class="d-flex align-items-center mb-3">
+                      <div class="bg-primary-subtle text-primary rounded-circle p-2 d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                        <i class="fas fa-user-graduate small"></i>
+                      </div>
+                      <div>
+                        <span class="fw-semibold text-dark"><%= plan.maxStudents %></span>
+                        <span class="text-muted small d-block">Max Students</span>
+                      </div>
+                    </li>
+                    <li class="d-flex align-items-center mb-3">
+                      <div class="bg-success-subtle text-success rounded-circle p-2 d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                        <i class="fas fa-chalkboard-teacher small"></i>
+                      </div>
+                      <div>
+                        <span class="fw-semibold text-dark"><%= plan.maxTeachers %></span>
+                        <span class="text-muted small d-block">Max Teachers</span>
+                      </div>
+                    </li>
+                    <li class="d-flex align-items-center mb-3">
+                      <div class="bg-info-subtle text-info rounded-circle p-2 d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                        <i class="fas fa-file-invoice small"></i>
+                      </div>
+                      <div>
+                        <span class="fw-semibold text-dark"><%= plan.maxExams %></span>
+                        <span class="text-muted small d-block">Max Exams</span>
+                      </div>
+                    </li>
+                    <li class="d-flex align-items-center mb-3">
+                      <div class="bg-warning-subtle text-warning rounded-circle p-2 d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                        <i class="fas fa-question small"></i>
+                      </div>
+                      <div>
+                        <span class="fw-semibold text-dark"><%= plan.maxQuestions %></span>
+                        <span class="text-muted small d-block">Max Questions</span>
+                      </div>
+                    </li>
+                  </ul>
+                  
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+
+      <!-- Plans Comparison Table Card -->
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 py-3">
+          <h5 class="fw-bold mb-0"><i class="fas fa-sliders-h me-2 text-primary"></i>Plan Comparison Table</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead class="table-light text-secondary">
+                <tr>
+                  <th>Plan Tier</th>
+                  <th class="text-center">Max Students</th>
+                  <th class="text-center">Max Teachers</th>
+                  <th class="text-center">Max Exams</th>
+                  <th class="text-center">Max Questions</th>
+                  <th class="text-center">Price</th>
+                  <th class="text-center">Duration</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (plans && plans.length > 0) { %>
+                  <% plans.forEach(plan => { %>
+                    <tr>
+                      <td>
+                        <span class="fw-bold text-dark"><%= plan.name %></span>
+                      </td>
+                      <td class="text-center fw-medium text-secondary"><%= plan.maxStudents %></td>
+                      <td class="text-center fw-medium text-secondary"><%= plan.maxTeachers %></td>
+                      <td class="text-center fw-medium text-secondary"><%= plan.maxExams %></td>
+                      <td class="text-center fw-medium text-secondary"><%= plan.maxQuestions %></td>
+                      <td class="text-center fw-bold text-primary">&#8377;<%= parseFloat(plan.price).toFixed(2) %></td>
+                      <td class="text-center text-muted small"><%= plan.durationDays %> Days</td>
+                      <td class="text-center">
+                        <% if (plan.isActive) { %>
+                          <span class="badge bg-success-subtle text-success px-2 py-1 rounded-pill">Active</span>
+                        <% } else { %>
+                          <span class="badge bg-danger-subtle text-danger px-2 py-1 rounded-pill">Inactive</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/scripts') %>

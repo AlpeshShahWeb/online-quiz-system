@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Reports</h1>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card text-bg-primary">
+            <div class="card-body text-center">
+              <h5 class="card-title">Total Exams</h5>
+              <p class="display-6 mb-0"><%= totalExams %></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-info">
+            <div class="card-body text-center">
+              <h5 class="card-title">Results</h5>
+              <p class="display-6 mb-0"><%= totalResults %></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-success">
+            <div class="card-body text-center">
+              <h5 class="card-title">Passed</h5>
+              <p class="display-6 mb-0"><%= passed %></p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-warning">
+            <div class="card-body text-center">
+              <h5 class="card-title">Avg. Score</h5>
+              <p class="display-6 mb-0"><%= avgPercentage %>%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header bg-white"><h5 class="mb-0">Exam-wise Performance</h5></div>
+        <div class="card-body">
+          <table class="table table-hover datatable">
+            <thead>
+              <tr>
+                <th>Exam</th>
+                <th>Subject</th>
+                <th>Attempts</th>
+                <th>Passed</th>
+                <th>Avg. Score</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% examStats.forEach(es => { %>
+                <tr>
+                  <td><%= es.exam.title %></td>
+                  <td><%= es.exam.subject ? es.exam.subject.name : '-' %></td>
+                  <td><%= es.total %></td>
+                  <td><%= es.passed %></td>
+                  <td><%= es.avg %>%</td>
+                  <td>
+                    <a href="/results/exam/<%= es.exam.id %>/stats" class="btn btn-sm btn-outline-primary">View Stats</a>
+                  </td>
+                </tr>
+              <% }) %>
+              <% if (!examStats.length) { %>
+                <tr><td colspan="6" class="text-muted">No exam data yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

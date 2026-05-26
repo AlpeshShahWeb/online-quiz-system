@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Edit Teacher</h1>
+      <form action="/institute/teachers/<%= teacher.id %>" method="POST" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="firstName">First Name</label>
+          <input type="text" class="form-control" id="firstName" name="firstName" value="<%= teacher.user.firstName %>" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="lastName">Last Name</label>
+          <input type="text" class="form-control" id="lastName" name="lastName" value="<%= teacher.user.lastName %>" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" class="form-control" id="username" name="username" value="<%= teacher.user.username %>" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-control" id="password" name="password" placeholder="Leave blank to keep unchanged" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" class="form-control" id="email" name="email" value="<%= teacher.user.email %>" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="employeeId">Employee ID</label>
+          <input type="text" class="form-control" id="employeeId" name="employeeId" value="<%= teacher.employeeId %>" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="department">Department</label>
+          <input type="text" class="form-control" id="department" name="department" value="<%= teacher.department %>" />
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Update Teacher</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

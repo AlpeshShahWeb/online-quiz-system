@@ -1,0 +1,6 @@
+questionText,questionType,difficulty,marks,optionA,optionB,optionC,optionD,correctOption
+"What is the capital of France?",mcq,easy,1,London,Paris,Berlin,Madrid,B
+"Which planet is known as the Red Planet?",mcq,easy,1,Venus,Mars,Jupiter,Saturn,B
+"Select the prime numbers",multiple_select,medium,2,"2,3,5","4,6,8","1,3,5",,A
+"The sun rises in the west.",true_false,easy,1,True,False,,,B
+"What is the chemical symbol for water?",mcq,easy,1,H2O,CO2,NaCl,HCl,A

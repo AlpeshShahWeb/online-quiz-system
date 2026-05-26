@@ -1,0 +1,24 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Students</h1>
+      <% if (students && students.length) { %>
+        <ul class="list-group mb-3">
+          <% students.forEach(st => { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span><%= st.user ? (st.user.firstName + ' ' + st.user.lastName) : 'Unnamed' %></span>
+              <a href="/institute/students/<%= st.id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="text-muted">No students have been added yet.</p>
+      <% } %>
+      <a href="/institute/students/create" class="btn btn-success"><i class="fas fa-plus me-1"></i>Add New Student</a>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,89 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Exams</h1>
+        <% if (['super_admin','institute_admin','teacher'].includes(userRole)) { %>
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExamModal"><i class="fas fa-plus me-1"></i>Create Exam</button>
+        <% } %>
+      </div>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <table class="table table-hover datatable">
+            <thead><tr><th>Title</th><th>Subject</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% exams.forEach(exam => { %>
+                <tr>
+                  <td><%= exam.title %></td>
+                  <td><%= exam.subject?.name || '-' %></td>
+                  <td><%= exam.durationMinutes %> min</td>
+                  <td><span class="badge bg-<%= ({ draft: 'secondary', scheduled: 'info', active: 'success', completed: 'primary', cancelled: 'danger' })[exam.status] || 'secondary' %>"><%= exam.status %></span></td>
+                  <td>
+                    <% if (userRole !== 'student') { %>
+                      <a href="/exams/<%= exam.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                      <form action="/exams/<%= exam.id %>/reset" method="POST" class="d-inline" onsubmit="return confirm('Reset all student data for this exam? This cannot be undone.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Reset</button>
+                      </form>
+                    <% } %>
+                    <% if (userRole === 'student') { %>
+                      <% const result = resultsByExam[exam.id]; %>
+                      <% if (result) { %>
+                        <a href="/results/<%= result.id %>" class="btn btn-sm btn-info">
+                          Score: <%= result.obtainedMarks %>/<%= result.totalMarks %>
+                        </a>
+                      <% } else if (exam.status === 'active') { %>
+                        <a href="/exams/<%= exam.id %>/start" class="btn btn-sm btn-success">Start</a>
+                      <% } %>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+
+        <!-- Add Exam Modal -->
+        <div class="modal fade" id="addExamModal" tabindex="-1" aria-labelledby="addExamModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+              <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+                <h5 class="modal-title fw-bold" id="addExamModalLabel"><i class="fas fa-plus me-2"></i>Create New Exam</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <form action="/exams" method="POST">
+                <div class="modal-body p-4">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Title<span class="text-danger">*</span></label>
+                      <input type="text" name="title" class="form-control" placeholder="Exam title" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Subject<span class="text-danger">*</span></label>
+                      <select name="subjectId" class="form-select" required>
+                        <option value="">Select subject</option>
+                        <% subjects.forEach(s => { %>
+                          <option value="<%= s.id %>"><%= s.name %></option>
+                        <% }) %>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Duration (minutes)<span class="text-danger">*</span></label>
+                      <input type="number" name="durationMinutes" min="1" class="form-control" placeholder="e.g., 60" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer p-3 bg-light rounded-bottom-4">
+                  <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary px-4">Create Exam</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,41 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0"><%= question.questionText %></h1>
+        <a href="/questions/banks/<%= question.questionBankId %>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Bank</a>
+      </div>
+      <div class="card shadow-sm" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius: 15px;">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Details</h5>
+          <ul class="list-group list-group-flush mb-4">
+            <li class="list-group-item"><strong>Type:</strong> <span class="badge bg-info"><%= question.questionType %></span></li>
+            <li class="list-group-item"><strong>Difficulty:</strong> <span class="badge bg-secondary"><%= question.difficulty %></span></li>
+            <li class="list-group-item"><strong>Marks:</strong> <%= question.marks %></li>
+            <li class="list-group-item"><strong>Created At:</strong> <%= question.created_at ? new Date(question.created_at).toLocaleString() : '-' %></li>
+            <li class="list-group-item"><strong>Updated At:</strong> <%= question.updated_at ? new Date(question.updated_at).toLocaleString() : '-' %></li>
+          </ul>
+          <h5 class="card-title mb-3">Options</h5>
+          <% if (question.options && question.options.length) { %>
+            <ul class="list-group">
+              <% question.options.forEach(opt => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span><%= opt.optionText %></span>
+                  <% if (opt.isCorrect) { %>
+                    <span class="badge bg-success">Correct</span>
+                  <% } %>
+                </li>
+              <% }); %>
+            </ul>
+          <% } else { %>
+            <p class="text-muted">No options available.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

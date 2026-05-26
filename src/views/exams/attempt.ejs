@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Exam</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="/css/exam.css" rel="stylesheet">
+</head>
+<body class="exam-body" data-disable-copy="<%= settings?.disableCopyPaste %>" data-disable-right-click="<%= settings?.disableRightClick %>" data-tab-detection="<%= settings?.tabSwitchDetection %>">
+  <div class="exam-header bg-primary text-white py-2 px-3 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i><%= exam.title %></h5>
+    <div class="exam-timer" id="examTimer">
+      <i class="fas fa-clock me-1"></i><span id="timerDisplay">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="exam-container">
+    <!-- Left Panel: Question Navigator -->
+    <aside class="exam-nav-panel">
+      <h6 class="panel-title">Question Navigator</h6>
+      <div class="legend mb-3">
+        <span class="legend-item answered"><i class="fas fa-check"></i> Answered</span>
+        <span class="legend-item not-answered"><i class="fas fa-circle"></i> Not Answered</span>
+        <span class="legend-item review"><i class="fas fa-flag"></i> Review</span>
+      </div>
+      <div class="question-grid" id="questionGrid">
+        <% exam.examQuestions.forEach((eq, idx) => { %>
+          <button type="button" class="q-nav-btn not-answered" data-index="<%= idx %>" data-qid="<%= eq.questionId %>"><%= idx + 1 %></button>
+        <% }); %>
+      </div>
+    </aside>
+
+    <!-- Main Panel -->
+    <main class="exam-main-panel">
+      <div id="questionContainer">
+        <% exam.examQuestions.forEach((eq, idx) => { %>
+          <% const q = eq.question; %>
+          <div class="question-block <%= idx === 0 ? 'active' : 'd-none' %>" data-index="<%= idx %>" data-qid="<%= q.id %>">
+            <div class="question-header">
+              <span class="badge bg-primary">Q<%= idx + 1 %></span>
+              <span class="badge bg-secondary"><%= q.questionType.replace('_', ' ').toUpperCase() %></span>
+              <span class="badge bg-info"><%= q.marks %> Marks</span>
+            </div>
+            <div class="question-text mb-4"><%- q.questionText %></div>
+
+            <% if (['mcq', 'true_false', 'multiple_select'].includes(q.questionType)) { %>
+              <div class="options-list">
+                <% q.options.forEach(opt => { %>
+                  <label class="option-item">
+                    <input type="<%= q.questionType === 'multiple_select' ? 'checkbox' : 'radio' %>"
+                           name="q_<%= q.id %>" value="<%= opt.id %>" class="form-check-input me-2">
+                    <span><%= opt.optionText %></span>
+                  </label>
+                <% }); %>
+              </div>
+            <% } else if (q.questionType === 'numerical') { %>
+              <input type="number" step="any" class="form-control" name="q_<%= q.id %>" placeholder="Enter numerical answer">
+            <% } else if (q.questionType === 'fill_blank') { %>
+              <textarea class="form-control" name="q_<%= q.id %>" rows="3" placeholder="Enter answer (use | for multiple blanks)"></textarea>
+            <% } else if (q.questionType === 'descriptive') { %>
+              <textarea class="form-control" name="q_<%= q.id %>" rows="6" placeholder="Write your answer"></textarea>
+            <% } else if (q.questionType === 'coding') { %>
+              <textarea class="form-control font-monospace" name="q_<%= q.id %>" rows="12" placeholder="Write your code"></textarea>
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="exam-actions mt-4 d-flex justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" id="btnPrev"><i class="fas fa-arrow-left me-1"></i>Previous</button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-warning" id="btnReview"><i class="fas fa-flag me-1"></i>Mark for Review</button>
+          <button type="button" class="btn btn-success" id="btnSave"><i class="fas fa-save me-1"></i>Save</button>
+          <button type="button" class="btn btn-outline-secondary" id="btnNext">Next<i class="fas fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="exam-info-panel">
+      <div class="student-info card mb-3">
+        <div class="card-body text-center">
+          <div class="avatar-lg mx-auto mb-2"><%= user.firstName.charAt(0) %></div>
+          <h6><%= user.getFullName ? user.getFullName() : user.firstName + ' ' + user.lastName %></h6>
+          <small class="text-muted"><%= user.student?.rollNumber || 'N/A' %></small>
+        </div>
+      </div>
+      <div class="progress-card card mb-3">
+        <div class="card-body">
+          <h6>Progress</h6>
+          <div class="progress mb-2"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+          <small><span id="answeredCount">0</span> / <%= exam.examQuestions.length %> answered</small>
+        </div>
+      </div>
+      <button type="button" class="btn btn-danger w-100" id="btnSubmit"><i class="fas fa-paper-plane me-1"></i>Submit Exam</button>
+    </aside>
+  </div>
+
+  <script>
+    window.examConfig = {
+      attemptId: <%= attempt.id %>,
+      examId: <%= exam.id %>,
+      durationMinutes: <%= exam.durationMinutes %>,
+      startedAt: '<%= attempt.startedAt %>',
+      totalQuestions: <%= exam.examQuestions.length %>,
+      settings: <%- JSON.stringify(settings || {}) %>
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/js/exam.js"></script>
+</body>
+</html>

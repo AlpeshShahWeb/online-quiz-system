@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">My Results</h1>
+      <% if (!results || results.length === 0) { %>
+        <p class="text-muted">No results yet.</p>
+      <% } else { %>
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <table class="table table-hover datatable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Exam</th>
+                  <th>Subject</th>
+                  <th>Marks</th>
+                  <th>Percentage</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% results.forEach((r, i) => { %>
+                  <tr>
+                    <td><%= i + 1 %></td>
+                    <td><%= r.exam ? r.exam.title : '-' %></td>
+                    <td><%= r.exam && r.exam.subject ? r.exam.subject.name : '-' %></td>
+                    <td><%= r.obtainedMarks %> / <%= r.totalMarks %></td>
+                    <td><%= parseFloat(r.percentage).toFixed(1) %>%</td>
+                    <td><span class="badge bg-<%= r.isPassed ? 'success' : 'danger' %>"><%= r.grade || '-' %></span></td>
+                    <td><%= r.isPublished ? 'Published' : 'Pending' %></td>
+                    <td>
+                      <a href="/results/<%= r.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                      <% if (r.isPublished) { %>
+                        <a href="/results/<%= r.id %>/certificate" class="btn btn-sm btn-outline-success">Certificate</a>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

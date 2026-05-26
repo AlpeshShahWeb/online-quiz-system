@@ -1,0 +1,113 @@
+.exam-body {
+  overflow: hidden;
+  user-select: none;
+  background: #f1f5f9;
+}
+
+.exam-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 48px;
+}
+
+.exam-timer {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: monospace;
+  background: rgba(255,255,255,0.15);
+  padding: 0.25rem 1rem;
+  border-radius: 8px;
+}
+
+.exam-timer.warning { background: #f59e0b; animation: pulse 1s infinite; }
+.exam-timer.danger { background: #ef4444; animation: pulse 0.5s infinite; }
+
+@keyframes pulse { 50% { opacity: 0.7; } }
+
+.exam-container {
+  display: grid;
+  grid-template-columns: 220px 1fr 240px;
+  gap: 0;
+  height: calc(100vh - 48px);
+  margin-top: 48px;
+}
+
+.exam-nav-panel, .exam-info-panel {
+  background: white;
+  border-right: 1px solid #e2e8f0;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.exam-info-panel { border-right: none; border-left: 1px solid #e2e8f0; }
+
+.exam-main-panel {
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  background: white;
+}
+
+.panel-title { font-weight: 600; margin-bottom: 1rem; color: #1e3a8a; }
+
+.legend { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; }
+.legend-item.answered { color: #16a34a; }
+.legend-item.not-answered { color: #64748b; }
+.legend-item.review { color: #f59e0b; }
+
+.question-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+
+.q-nav-btn {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.q-nav-btn.answered { background: #dcfce7; border-color: #16a34a; color: #16a34a; }
+.q-nav-btn.review { background: #fef3c7; border-color: #f59e0b; color: #f59e0b; }
+.q-nav-btn.active { box-shadow: 0 0 0 3px #3b82f6; }
+
+.question-text { font-size: 1.1rem; line-height: 1.6; }
+
+.option-item {
+  display: flex;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.option-item:hover { border-color: #3b82f6; background: #eff6ff; }
+.option-item:has(input:checked) { border-color: #1e3a8a; background: #dbeafe; }
+
+.avatar-lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #1e3a8a;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+@media (max-width: 992px) {
+  .exam-container { grid-template-columns: 1fr; }
+  .exam-nav-panel, .exam-info-panel { display: none; }
+}

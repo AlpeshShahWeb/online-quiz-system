@@ -1,0 +1,58 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0"><%= exam.title %></h1>
+        <a href="/exams" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Exams</a>
+        <a href="/exams/<%= exam.id %>/edit-questions" class="btn btn-primary ms-2"><i class="fas fa-edit me-1"></i>Manage Questions</a>
+        <% if (['super_admin', 'institute_admin', 'teacher'].includes(userRole)) { %>
+          <div class="dropdown d-inline-block ms-2">
+            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">Change Status</button>
+            <div class="dropdown-menu">
+              <% ['draft', 'scheduled', 'active', 'completed', 'cancelled'].filter(s => s !== exam.status).forEach(s => { %>
+                <form action="/exams/<%= exam.id %>/status" method="POST" class="d-inline">
+                  <button type="submit" name="status" value="<%= s %>" class="dropdown-item"><%= s %></button>
+                </form>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+      <div class="card shadow-sm" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 15px;">
+        <div class="card-body">
+          <h5 class="card-title">Details</h5>
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><strong>Subject:</strong> <%= exam.subject?.name || '-' %></li>
+            <li class="list-group-item"><strong>Institute:</strong> <%= exam.institute?.name || '-' %></li>
+            <li class="list-group-item"><strong>Duration:</strong> <%= exam.durationMinutes %> minutes</li>
+            <li class="list-group-item">
+              <strong>Status:</strong>
+              <span class="badge bg-<%= ({ draft: 'secondary', scheduled: 'info', active: 'success', completed: 'primary', cancelled: 'danger' })[exam.status] || 'secondary' %>"><%= exam.status %></span>
+              <small class="text-muted ms-2">—
+                <%= ({ draft: 'Being prepared', scheduled: 'Start/end time set, waiting', active: 'Available to students', completed: 'Exam period over', cancelled: 'Cancelled' })[exam.status] %></small>
+            </li>
+            <li class="list-group-item"><strong>Created At:</strong> <%= exam.created_at ? new Date(exam.created_at).toLocaleString() : '-' %></li>
+            <li class="list-group-item"><strong>Updated At:</strong> <%= exam.updated_at ? new Date(exam.updated_at).toLocaleString() : '-' %></li>
+          </ul>
+          <h5 class="card-title">Questions</h5>
+          <% if (exam.examQuestions && exam.examQuestions.length) { %>
+            <ul class="list-group">
+              <% exam.examQuestions.forEach((eq, idx) => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span>#<%= idx + 1 %> – <%= eq.question?.questionText || 'Untitled' %></span>
+                  <a href="/questions/<%= eq.question?.id %>" class="btn btn-sm btn-outline-primary">View</a>
+                </li>
+              <% }); %>
+            </ul>
+          <% } else { %>
+            <p class="text-muted">No questions have been added to this exam.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

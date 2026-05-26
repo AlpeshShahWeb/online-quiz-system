@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Add New Subject</h1>
+      <form action="/institute/subjects" method="POST" class="row g-3">
+        <div class="col-md-6">
+          <label for="name" class="form-label">Subject Name</label>
+          <input type="text" class="form-control" id="name" name="name" required />
+        </div>
+        <div class="col-md-4">
+          <label for="code" class="form-label">Subject Code</label>
+          <input type="text" class="form-control" id="code" name="code" />
+        </div>
+        <div class="col-12">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success"><i class="fas fa-save me-1"></i>Create Subject</button>
+          <a href="/institute/subjects" class="btn btn-outline-secondary ms-2"><i class="fas fa-times me-1"></i>Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

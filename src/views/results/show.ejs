@@ -1,0 +1,46 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between">
+          <h5 class="mb-0">Exam Result</h5>
+          <% if (result.isPassed) { %>
+            <a href="/results/<%= result.id %>/certificate" class="btn btn-sm btn-success"><i class="fas fa-certificate me-1"></i>Download Certificate</a>
+          <% } %>
+        </div>
+        <div class="card-body">
+          <div class="row text-center mb-4">
+            <div class="col-md-3"><h6 class="text-muted">Student</h6><p class="fw-bold"><%= result.student.user.firstName %> <%= result.student.user.lastName %></p></div>
+            <div class="col-md-3"><h6 class="text-muted">Roll Number</h6><p class="fw-bold"><%= result.student.rollNumber %></p></div>
+            <div class="col-md-3"><h6 class="text-muted">Exam</h6><p class="fw-bold"><%= result.exam.title %></p></div>
+            <div class="col-md-3"><h6 class="text-muted">Rank</h6><p class="fw-bold">#<%= result.rank || 'N/A' %></p></div>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="stat-card bg-primary"><p class="stat-label">Marks</p><h3 class="stat-value"><%= result.obtainedMarks %>/<%= result.totalMarks %></h3></div></div>
+            <div class="col-md-3"><div class="stat-card bg-success"><p class="stat-label">Percentage</p><h3 class="stat-value"><%= result.percentage %>%</h3></div></div>
+            <div class="col-md-3"><div class="stat-card bg-info"><p class="stat-label">Grade</p><h3 class="stat-value"><%= result.grade %></h3></div></div>
+            <div class="col-md-3"><div class="stat-card <%= result.isPassed ? 'bg-success' : 'bg-danger' %>"><p class="stat-label">Status</p><h3 class="stat-value"><%= result.isPassed ? 'PASSED' : 'FAILED' %></h3></div></div>
+          </div>
+          <canvas id="accuracyChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof Chart !== 'undefined') {
+    new Chart(document.getElementById('accuracyChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Correct', 'Wrong', 'Unattempted'],
+        datasets: [{ data: [<%= result.correctCount %>, <%= result.wrongCount %>, <%= result.unattemptedCount %>], backgroundColor: ['#16a34a','#ef4444','#94a3b8'] }]
+      }
+    });
+  }
+});
+</script>
+<%- include('../partials/scripts') %>

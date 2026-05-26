@@ -1,0 +1,16 @@
+<% const dashboardPartial = '../partials/dashboard-content'; %>
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Super Admin Dashboard</h1>
+        <span class="badge bg-primary">System Overview</span>
+      </div>
+      <%- include(dashboardPartial) %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

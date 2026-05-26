@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Notifications</h1>
+      <% if (!notifications || notifications.length === 0) { %>
+        <p class="text-muted">No notifications.</p>
+      <% } else { %>
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <% notifications.forEach(n => { %>
+              <div class="border-bottom py-3 <%= n.isRead ? '' : 'bg-light' %>">
+                <div class="d-flex justify-content-between">
+                  <strong><%= n.title %></strong>
+                  <small class="text-muted"><%= n.created_at ? new Date(n.created_at).toLocaleString() : '-' %></small>
+                </div>
+                <p class="mb-1"><%= n.message %></p>
+                <% if (n.link) { %>
+                  <a href="<%= n.link %>" class="btn btn-sm btn-outline-primary">View</a>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

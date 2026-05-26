@@ -1,0 +1,82 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Create Question</h1>
+      <form action="/questions" method="POST" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="questionBankId">Question Bank</label>
+          <select class="form-control" id="questionBankId" name="questionBankId" required>
+            <option value="">Select Bank</option>
+            <% (banks || []).forEach(b => { %>
+              <option value="<%= b.id %>" <%= selectedBankId == b.id ? 'selected' : '' %>><%= b.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="subjectId">Subject</label>
+          <select class="form-control" id="subjectId" name="subjectId">
+            <option value="">Select Subject</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="questionText">Question Text</label>
+          <textarea class="form-control" id="questionText" name="questionText" rows="3" required></textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="questionType">Type</label>
+          <select class="form-control" id="questionType" name="questionType">
+            <option value="mcq">MCQ</option>
+            <option value="multiple_select">Multiple Select</option>
+            <option value="true_false">True / False</option>
+            <option value="fill_blank">Fill in the Blank</option>
+            <option value="descriptive">Descriptive</option>
+            <option value="coding">Coding</option>
+            <option value="numerical">Numerical</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="difficulty">Difficulty</label>
+          <select class="form-control" id="difficulty" name="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="marks">Marks</label>
+          <input type="number" class="form-control" id="marks" name="marks" value="1" step="0.5" min="0" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="negativeMarks">Negative</label>
+          <input type="number" class="form-control" id="negativeMarks" name="negativeMarks" value="0" step="0.25" min="0" />
+        </div>
+        <div class="col-12">
+          <h5>Options</h5>
+          <div class="row g-2" id="optionsContainer">
+            <% ['A','B','C','D'].forEach((letter, i) => { %>
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <input type="radio" name="correctOption" value="<%= letter %>" <%= i === 0 ? 'checked' : '' %> />
+                  </span>
+                  <input type="text" class="form-control" name="option_<%= letter %>" placeholder="Option <%= letter %>" />
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success">Create Question</button>
+          <a href="/questions/banks/<%= selectedBankId || '' %>" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

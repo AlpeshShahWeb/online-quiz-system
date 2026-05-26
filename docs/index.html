@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Quiz System - Documentation</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E??%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #e0e7ff;
+  --bg: #ffffff; --bg-secondary: #f8fafc; --bg-sidebar: #1e293b;
+  --text: #0f172a; --text-secondary: #475569; --text-light: #f1f5f9;
+  --border: #e2e8f0; --code-bg: #1e293b;
+  --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1); --shadow-lg: 0 4px 6px rgba(0,0,0,0.1);
+  --radius: 8px; --sidebar-width: 280px; --header-height: 64px;
+}
+[data-theme="dark"] {
+  --primary: #818cf8; --primary-dark: #6366f1; --primary-light: #1e1b4b;
+  --bg: #0f172a; --bg-secondary: #1e293b; --bg-sidebar: #0f172a;
+  --text: #f1f5f9; --text-secondary: #94a3b8; --text-light: #f1f5f9;
+  --border: #334155; --code-bg: #0f172a;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3); --shadow-lg: 0 4px 6px rgba(0,0,0,0.3);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  color: var(--text); background: var(--bg); line-height: 1.7; overflow-x: hidden;
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+::selection { background: var(--primary); color: white; }
+.header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--header-height);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; z-index: 1000;
+  backdrop-filter: blur(12px); box-shadow: var(--shadow);
+}
+.header-logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+.header-logo svg { width: 32px; height: 32px; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.header-search { position: relative; width: 300px; }
+.header-search input {
+  width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--bg-secondary); color: var(--text);
+  font-size: 0.875rem; outline: none; transition: border-color 0.2s;
+}
+.header-search input:focus { border-color: var(--primary); }
+.header-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+.theme-toggle {
+  background: none; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px; cursor: pointer; color: var(--text); display: flex; align-items: center;
+}
+.theme-toggle:hover { background: var(--bg-secondary); }
+.mobile-menu-btn { display: none; background: none; border: none; cursor: pointer; padding: 8px; color: var(--text); }
+.sidebar {
+  position: fixed; top: var(--header-height); left: 0; bottom: 0; width: var(--sidebar-width);
+  background: var(--bg-sidebar); overflow-y: auto; z-index: 999;
+  transition: transform 0.3s ease; padding-bottom: 40px;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+.sidebar-title { padding: 12px 20px 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
+.sidebar-link { display: block; padding: 8px 20px; color: #cbd5e1; font-size: 0.875rem; transition: all 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+.sidebar-link:hover, .sidebar-link.active { background: rgba(99,102,241,0.1); color: #818cf8; text-decoration: none; border-left-color: var(--primary); }
+.sidebar-sublink { display: block; padding: 6px 20px 6px 36px; color: #94a3b8; font-size: 0.8rem; cursor: pointer; }
+.sidebar-sublink:hover, .sidebar-sublink.active { color: #818cf8; background: rgba(99,102,241,0.05); text-decoration: none; }
+.main { margin-left: var(--sidebar-width); padding-top: calc(var(--header-height) + 30px); max-width: 900px; padding-left: 40px; padding-right: 40px; padding-bottom: 80px; }
+h1 { font-size: 2.2rem; font-weight: 800; margin: 0 0 8px; color: var(--text); letter-spacing: -0.02em; }
+h2 { font-size: 1.6rem; font-weight: 700; margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); color: var(--text); }
+h3 { font-size: 1.2rem; font-weight: 600; margin: 28px 0 12px; color: var(--text); }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 8px; color: var(--text-secondary); }
+p, li { color: var(--text-secondary); line-height: 1.8; }
+p { margin-bottom: 16px; }
+ul, ol { margin: 8px 0 16px; padding-left: 24px; }
+li { margin-bottom: 4px; }
+strong { color: var(--text); font-weight: 600; }
+code { font-family: 'JetBrains Mono','Fira Code','Consolas',monospace; background: var(--primary-light); color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+pre { position: relative; background: var(--code-bg); color: #e2e8f0; padding: 20px; border-radius: var(--radius); overflow-x: auto; margin: 16px 0 24px; font-size: 0.88rem; line-height: 1.6; }
+pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+.copy-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.1); border: none; color: #94a3b8; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+.copy-btn.copied { background: var(--success); color: white; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 16px 0; box-shadow: var(--shadow); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 16px 0; }
+.card-stat { background: var(--bg-secondary); border-radius: var(--radius); padding: 20px; text-align: center; border: 1px solid var(--border); }
+.card-stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+.card-stat-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin: 2px; }
+.badge-primary { background: var(--primary-light); color: var(--primary); }
+.badge-success { background: #d1fae5; color: #065f46; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.table-wrapper { overflow-x: auto; margin: 16px 0 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--bg-secondary); font-weight: 600; color: var(--text); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+tr:hover td { background: var(--bg-secondary); }
+.alert { padding: 14px 18px; border-radius: var(--radius); margin: 16px 0; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 10px; }
+.alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+.alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.toc { background: var(--bg-secondary); border-radius: var(--radius); padding: 20px 24px; margin: 24px 0; border: 1px solid var(--border); }
+.toc-title { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; color: var(--text-secondary); }
+.toc-list { list-style: none; padding: 0; }
+.toc-list li { margin-bottom: 6px; }
+.toc-list a { color: var(--text-secondary); font-size: 0.9rem; }
+.toc-list a:hover { color: var(--primary); text-decoration: none; }
+.section { scroll-margin-top: calc(var(--header-height) + 20px); margin-bottom: 8px; }
+.hero { text-align: center; padding: 40px 0 32px; }
+.hero h1 { font-size: 2.6rem; }
+.hero p { font-size: 1.1rem; max-width: 600px; margin: 12px auto 0; }
+.hero-badges { margin-top: 16px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+details { margin: 12px 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+details summary { padding: 14px 18px; cursor: pointer; font-weight: 600; color: var(--text); background: var(--bg-secondary); }
+details summary:hover { background: var(--border); }
+details[open] { border-color: var(--primary); }
+details[open] summary { border-bottom: 1px solid var(--border); }
+details .detail-content { padding: 16px 18px; }
+.mermaid { text-align: center; margin: 20px 0; padding: 16px; background: var(--bg-secondary); border-radius: var(--radius); border: 1px solid var(--border); overflow-x: auto; }
+@media print {
+  .header, .sidebar, .mobile-menu-btn, .theme-toggle, .copy-btn, .header-search { display: none !important; }
+  .main { margin-left: 0; padding: 20px; max-width: none; }
+  pre { break-inside: avoid; }
+  h2 { page-break-after: avoid; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 16px; padding-top: calc(var(--header-height) + 16px); }
+  .header-search { width: 160px; }
+  .mobile-menu-btn { display: flex; }
+  .hero h1 { font-size: 1.8rem; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  pre { font-size: 0.78rem; padding: 14px; }
+}
+@media (max-width: 480px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .header-search { display: none; }
+}
+.step { counter-increment: step; }
+.step::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; margin-right: 10px; flex-shrink: 0; }
+.step-list { list-style: none; padding: 0; counter-reset: step; }
+.step-list li { display: flex; align-items: flex-start; gap: 4px; margin-bottom: 12px; }
+.overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+.overview-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.overview-card:hover { border-color: var(--primary); }
+.overview-card h4 { margin: 0 0 8px; font-size: 0.95rem; }
+.overview-card p { margin: 0; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<!-- Header -->
+<header class="header" id="header">
+  <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+  </button>
+  <div class="header-logo">
+    <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#6366f1"/><path d="M8 16l5 5 11-11" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    OLQ Documentation
+  </div>
+  <div class="header-actions">
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search documentation..." oninput="searchDocs(this.value)">
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-title">Getting Started</div>
+    <a class="sidebar-link" onclick="scrollToSection('overview')">Project Overview</a>
+    <a class="sidebar-link" onclick="scrollToSection('structure')">Project Structure</a>
+    <a class="sidebar-link" onclick="scrollToSection('installation')">Installation Guide</a>
+    <a class="sidebar-link" onclick="scrollToSection('env-config')">Environment Config</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Database</div>
+    <a class="sidebar-link" onclick="scrollToSection('database-setup')">Database Setup</a>
+    <a class="sidebar-link" onclick="scrollToSection('schema')">Schema Reference</a>
+    <a class="sidebar-link" onclick="scrollToSection('er-diagram')">ER Diagram</a>
+    <a class="sidebar-link" onclick="scrollToSection('backup-restore')">Backup &amp; Restore</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Development</div>
+    <a class="sidebar-link" onclick="scrollToSection('running')">Running Locally</a>
+    <a class="sidebar-link" onclick="scrollToSection('api')">API Reference</a>
+    <a class="sidebar-link" onclick="scrollToSection('auth-system')">Authentication</a>
+    <a class="sidebar-link" onclick="scrollToSection('roles')">RBAC System</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Deployment</div>
+    <a class="sidebar-link" onclick="scrollToSection('deploy-overview')">Deployment Overview</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-docker')">Docker</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-pm2')">PM2</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-nginx')">Nginx</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-ssl')">SSL Certificate</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-vercel')">Vercel</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-render')">Render</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-railway')">Railway</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-digitalocean')">DigitalOcean</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-aws')">AWS</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-hostinger')">Hostinger VPS</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-godaddy')">GoDaddy VPS</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-linode')">Linode VPS</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-azure')">Azure</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-supabase')">Supabase</a>
+    <a class="sidebar-sublink" onclick="scrollToSection('deploy-coolify')">Coolify</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Operations</div>
+    <a class="sidebar-link" onclick="scrollToSection('security')">Security Guide</a>
+    <a class="sidebar-link" onclick="scrollToSection('troubleshooting')">Troubleshooting</a>
+    <a class="sidebar-link" onclick="scrollToSection('maintenance')">Maintenance</a>
+    <a class="sidebar-link" onclick="scrollToSection('faq')">FAQ</a>
+    <a class="sidebar-link" onclick="scrollToSection('commands')">Command Reference</a>
+    <a class="sidebar-link" onclick="scrollToSection('appendix')">Appendix</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main" id="mainContent">
+
+<!-- Project Overview -->
+<section class="section" id="overview">
+  <div class="hero">
+    <h1>Online Quiz System (OLQ)</h1>
+    <p>Enterprise-grade Online Quiz &amp; Examination Management System built with Node.js, Express, PostgreSQL, and Bootstrap 5.</p>
+    <div class="hero-badges">
+      <span class="badge badge-primary">v1.0.0</span>
+      <span class="badge badge-success">MIT License</span>
+      <span class="badge badge-info">Node.js 18+</span>
+      <span class="badge badge-warning">PostgreSQL 14+</span>
+    </div>
+  </div>
+
+  <h3>Features</h3>
+  <div class="overview-grid">
+    <div class="overview-card"><h4>Multi-Role RBAC</h4><p>Super Admin, Institute Admin, Teacher, Student with granular permissions.</p></div>
+    <div class="overview-card"><h4>Authentication</h4><p>JWT + refresh tokens, CAPTCHA, account lockout, password reset flow.</p></div>
+    <div class="overview-card"><h4>Question Bank</h4><p>8 question types: MCQ, Multiple Select, True/False, Fill Blanks, Match, Descriptive, Coding, Numerical.</p></div>
+    <div class="overview-card"><h4>Exam Engine</h4><p>Timer, question navigator, tab-switch detection, copy/paste disable, auto-submit.</p></div>
+    <div class="overview-card"><h4>Auto Evaluation</h4><p>MCQ, True/False, Multiple Select, Numerical with grading and ranking.</p></div>
+    <div class="overview-card"><h4>Certificates</h4><p>PDF generation with QR code verification codes.</p></div>
+    <div class="overview-card"><h4>Reports &amp; Analytics</h4><p>Dashboard charts, export to Excel/CSV/PDF, progress tracking.</p></div>
+    <div class="overview-card"><h4>Notifications</h4><p>Email (Nodemailer) + in-app notifications with read tracking.</p></div>
+    <div class="overview-card"><h4>REST API</h4><p>Full REST API under <code>/api/v1</code> with Swagger/OpenAPI docs.</p></div>
+    <div class="overview-card"><h4>PWA Support</h4><p>Service worker and manifest for progressive web app capabilities.</p></div>
+    <div class="overview-card"><h4>Docker</h4><p>Production-ready containerization with docker-compose.</p></div>
+    <div class="overview-card"><h4>Security</h4><p>Helmet CSP, rate limiting, CORS, input validation, session management.</p></div>
+  </div>
+
+  <h3>Architecture</h3>
+  <p>The system follows an MVC (Model-View-Controller) architecture with an additional service layer for business logic and repository layer for data access. Dual-mode routing serves both EJS views and REST JSON responses through the same controllers.</p>
+  <pre><code>Client (Browser)
+    |
+    v
+Nginx Reverse Proxy (Production)
+    |
+    v
+Express.js Application
+    |
+    +-- Middleware: Helmet, CORS, Rate Limiting, Session, Auth, RBAC
+    |
+    +-- Routes: /auth, /exams, /questions, /results, /admin, /institute, /student, /teacher, /notifications, /reports, /api/v1/*
+    |
+    +-- Controllers: Handle request/response, render EJS or return JSON
+    |
+    +-- Services: Business logic (authService, evaluationService, certificateService, etc.)
+    |
+    +-- Repositories: Data access layer (examRepository, questionRepository, userRepository)
+    |
+    +-- Models: Sequelize ORM models (22 tables)
+    |
+    v
+PostgreSQL Database (online_quiz_db)</code></pre>
+
+  <h3>Technology Stack</h3>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th></tr></thead>
+      <tbody>
+        <tr><td>Runtime</td><td>Node.js 18+</td></tr>
+        <tr><td>Web Framework</td><td>Express.js 4.21</td></tr>
+        <tr><td>Database</td><td>PostgreSQL 14+</td></tr>
+        <tr><td>ORM</td><td>Sequelize 6.37</td></tr>
+        <tr><td>Authentication</td><td>JWT (jsonwebtoken 9), bcryptjs 2.4, Express Session</td></tr>
+        <tr><td>Template Engine</td><td>EJS 3.1</td></tr>
+        <tr><td>Frontend</td><td>Bootstrap 5, Chart.js 4.4, DataTables, SweetAlert2, jQuery</td></tr>
+        <tr><td>Security</td><td>Helmet 7.1, express-rate-limit 7.4, express-validator 7.2, svg-captcha 1.4</td></tr>
+        <tr><td>Logging</td><td>Winston 3.14, Morgan 1.10</td></tr>
+        <tr><td>Email</td><td>Nodemailer 6.9</td></tr>
+        <tr><td>PDF Generation</td><td>PDFKit 0.15, QRCode 1.5</td></tr>
+        <tr><td>File Upload</td><td>Multer 1.4, CSV Parser 3.0, ExcelJS 4.4</td></tr>
+        <tr><td>API Documentation</td><td>Swagger JSDoc 6.2, Swagger UI Express 5.0</td></tr>
+        <tr><td>Session Store</td><td>connect-pg-simple 9.0 (PostgreSQL)</td></tr>
+        <tr><td>Containerization</td><td>Docker 20-alpine, docker-compose</td></tr>
+        <tr><td>Process Management</td><td>PM2 (production)</td></tr>
+        <tr><td>Testing</td><td>Jest 29, Supertest 7</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- Project Structure -->
+<section class="section" id="structure">
+  <h2>Project Structure</h2>
+  <pre><code>online-quiz-system/
++-- src/
+�   +-- app.js                  # Application entry point
+�   +-- config/                 # Config (database, app, logger, swagger)
+�   +-- controllers/            # MVC controllers (9 files)
+�   +-- helpers/                # Utility helpers (captcha, JWT, grade, response)
+�   +-- middleware/             # Auth, RBAC, error handler, validation
+�   +-- models/                 # Sequelize models (22 files)
+�   +-- repositories/           # Data access layer (3 files)
+�   +-- routes/                 # Route definitions (12 files)
+�   +-- services/               # Business logic layer (7 files)
+�   +-- utils/                  # AppError utility
+�   +-- validations/            # Express-validator rules
+�   +-- views/                  # EJS templates (37 files)
+�   �   +-- layouts/            # Main layout
+�   �   +-- partials/           # Navbar, sidebar, head, scripts
+�   �   +-- admin/              # Admin dashboard
+�   �   +-- auth/               # Login, forgot password
+�   �   +-- exams/              # Exam CRUD & attempt
+�   �   +-- institute/          # CRUD for teachers, students, classes, subjects
+�   �   +-- notifications/      # Notification list
+�   �   +-- pages/              # Error pages
+�   �   +-- questions/          # Question bank & question CRUD
+�   �   +-- reports/            # Reports dashboard
+�   �   +-- results/            # Results list, progress, show
+�   �   +-- student/            # Student dashboard
+�   �   +-- teacher/            # Teacher dashboard
+�   +-- public/                 # Static assets (CSS, JS, PWA)
++-- database/
+�   +-- migrations/             # 7 Sequelize migrations
+�   +-- seeders/                # 2 seeders (roles/plans + demo data)
++-- docs/                       # Documentation
++-- logs/                       # Application logs (Winston)
++-- uploads/                    # File uploads & certificates
++-- tests/                      # Test files
++-- migrations/                 # Ad-hoc migration patches
++-- Dockerfile                  # Multi-stage Docker build
++-- docker-compose.yml          # Docker Compose (app + PostgreSQL)
++-- package.json                # Dependencies and scripts
++-- .env                        # Environment variables
++-- .env.example                # Environment template
++-- .sequelizerc                # Sequelize CLI configuration</code></pre>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Directory</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>src/config/</code></td><td>Application configuration � database, app settings, logger, Swagger.</td></tr>
+        <tr><td><code>src/controllers/</code></td><td>Request handlers (MVC). Each controller serves both EJS views and REST API.</td></tr>
+        <tr><td><code>src/middleware/</code></td><td>JWT/session auth, role-based authorization, validation, error handling, activity logging.</td></tr>
+        <tr><td><code>src/models/</code></td><td>22 Sequelize model files defining database tables and associations.</td></tr>
+        <tr><td><code>src/routes/</code></td><td>12 route files defining URL patterns, middleware chains, and controller bindings.</td></tr>
+        <tr><td><code>src/services/</code></td><td>Business logic � auth, evaluation, certificates, notification, email, reports.</td></tr>
+        <tr><td><code>src/repositories/</code></td><td>Data access layer � encapsulates Sequelize queries for exams, questions, users.</td></tr>
+        <tr><td><code>src/views/</code></td><td>37 EJS templates organized by feature, using main layout with reusable partials.</td></tr>
+        <tr><td><code>database/migrations/</code></td><td>7 timestamped migration files defining the complete PostgreSQL schema.</td></tr>
+        <tr><td><code>database/seeders/</code></td><td>2 seed files � roles/plans + demo data (institute, users, classes, exams).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Installation Guide -->
+<section class="section" id="installation">
+  <h2>Installation Guide</h2>
+  <h3>Prerequisites</h3>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Requirement</th><th>Version</th></tr></thead>
+      <tbody>
+        <tr><td>Node.js</td><td>18+ (20 LTS recommended)</td></tr>
+        <tr><td>npm</td><td>9+</td></tr>
+        <tr><td>PostgreSQL</td><td>14+ (16 recommended)</td></tr>
+        <tr><td>Git</td><td>Latest</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Clone &amp; Setup</h3>
+  <pre><code># Clone the repository
+git clone &lt;your-repo-url&gt;
+cd online-quiz-system
+
+# Install dependencies
+npm install
+
+# Copy environment configuration
+cp .env.example .env
+# Edit .env with your database credentials (DB_NAME=online_quiz_db)
+
+# Create the database
+createdb -U postgres online_quiz_db
+
+# Run database migrations
+npm run db:migrate
+
+# Seed demo data
+npm run db:seed
+
+# Start development server
+npm run dev</code></pre>
+  <h3>Docker Setup</h3>
+  <pre><code># Build and start containers
+docker-compose up -d
+
+# Run migrations inside the container
+docker-compose exec app npx sequelize-cli db:migrate
+
+# Seed data
+docker-compose exec app npx sequelize-cli db:seed:all
+
+# View logs
+docker-compose logs -f app</code></pre>
+  <div class="alert alert-success">Visit <code>http://localhost:3000</code> after starting. Default credentials: <code>superadmin</code> / <code>Admin@123</code></div>
+</section>
+
+<!-- Environment Configuration -->
+<section class="section" id="env-config">
+  <h2>Environment Configuration</h2>
+  <p>The application uses a single <code>.env</code> file. Copy <code>.env.example</code> to <code>.env</code> and configure each variable.</p>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>NODE_ENV</code></td><td><code>development</code></td><td>Environment mode (development/test/production)</td></tr>
+        <tr><td><code>PORT</code></td><td><code>3000</code></td><td>HTTP port</td></tr>
+        <tr><td><code>APP_NAME</code></td><td><code>Online Quiz System</code></td><td>Application name used in pages and emails</td></tr>
+        <tr><td><code>APP_URL</code></td><td><code>http://localhost:3000</code></td><td>Public-facing URL</td></tr>
+        <tr><td><code>DB_HOST</code></td><td><code>localhost</code></td><td>PostgreSQL host</td></tr>
+        <tr><td><code>DB_PORT</code></td><td><code>5432</code></td><td>PostgreSQL port</td></tr>
+        <tr><td><code>DB_NAME</code></td><td><code>online_quiz_db</code></td><td>PostgreSQL database name</td></tr>
+        <tr><td><code>DB_USER</code></td><td><code>postgres</code></td><td>PostgreSQL user</td></tr>
+        <tr><td><code>DB_PASSWORD</code></td><td><code>postgres</code></td><td>PostgreSQL password</td></tr>
+        <tr><td><code>JWT_SECRET</code></td><td><code>your-super-secret-jwt-key-...</code></td><td>JWT signing secret. Change in production.</td></tr>
+        <tr><td><code>JWT_REFRESH_SECRET</code></td><td><code>your-super-secret-refresh-...</code></td><td>Refresh token signing secret. Change in production.</td></tr>
+        <tr><td><code>JWT_EXPIRES_IN</code></td><td><code>15m</code></td><td>Access token duration</td></tr>
+        <tr><td><code>JWT_REFRESH_EXPIRES_IN</code></td><td><code>7d</code></td><td>Refresh token duration</td></tr>
+        <tr><td><code>SESSION_SECRET</code></td><td><code>your-session-secret-...</code></td><td>Session signing secret. Change in production.</td></tr>
+        <tr><td><code>SESSION_TIMEOUT</code></td><td><code>3600000</code></td><td>Session timeout in ms (1 hour)</td></tr>
+        <tr><td><code>SMTP_HOST</code></td><td><code>smtp.gmail.com</code></td><td>SMTP server host</td></tr>
+        <tr><td><code>SMTP_PORT</code></td><td><code>587</code></td><td>SMTP server port</td></tr>
+        <tr><td><code>SMTP_USER</code></td><td><code>your-email@gmail.com</code></td><td>SMTP username</td></tr>
+        <tr><td><code>SMTP_PASS</code></td><td><code>your-app-password</code></td><td>SMTP password</td></tr>
+        <tr><td><code>SMTP_FROM</code></td><td><code>noreply@onlinequiz.com</code></td><td>From address for emails</td></tr>
+        <tr><td><code>MAX_LOGIN_ATTEMPTS</code></td><td><code>5</code></td><td>Failed attempts before lockout</td></tr>
+        <tr><td><code>LOCKOUT_DURATION</code></td><td><code>900000</code></td><td>Lockout duration in ms (15 min)</td></tr>
+        <tr><td><code>BCRYPT_ROUNDS</code></td><td><code>12</code></td><td>bcrypt hash rounds</td></tr>
+        <tr><td><code>MAX_FILE_SIZE</code></td><td><code>10485760</code></td><td>Max upload size in bytes (10 MB)</td></tr>
+        <tr><td><code>UPLOAD_PATH</code></td><td><code>./uploads</code></td><td>Upload directory</td></tr>
+        <tr><td><code>CAPTCHA_ENABLED</code></td><td><code>true</code></td><td>Enable SVG CAPTCHA on login</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert alert-warning"><strong>Security Warning:</strong> Generate unique strong values for <code>JWT_SECRET</code>, <code>JWT_REFRESH_SECRET</code>, and <code>SESSION_SECRET</code> in production. Use <code>openssl rand -base64 32</code>.</div>
+</section>
+
+<!-- Database Setup -->
+<section class="section" id="database-setup">
+  <h2>Database Setup</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Database Type</td><td>PostgreSQL 14+</td></tr>
+        <tr><td>Database Name</td><td><code>online_quiz_db</code></td></tr>
+        <tr><td>Database User</td><td><code>postgres</code></td></tr>
+        <tr><td>Connection Port</td><td><code>5432</code></td></tr>
+        <tr><td>ORM</td><td>Sequelize 6.37 (with <code>pg</code> driver)</td></tr>
+        <tr><td>Naming Convention</td><td>Snake case (<code>created_at</code>, <code>updated_at</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>SQL: Create Database</h3>
+  <pre><code>-- Connect as postgres superuser
+sudo -u postgres psql
+
+-- Create the database
+CREATE DATABASE online_quiz_db
+  WITH ENCODING 'UTF8'
+  LC_COLLATE = 'en_US.UTF-8'
+  LC_CTYPE = 'en_US.UTF-8'
+  TEMPLATE template0;
+
+-- Grant privileges
+\c online_quiz_db
+GRANT ALL ON SCHEMA public TO postgres;
+
+-- Exit
+\q</code></pre>
+  <div class="alert alert-info">The Sequelize migrations create all tables automatically when you run <code>npm run db:migrate</code>. You only need to create the database manually.</div>
+</section>
+<!-- Database Schema -->
+<section class="section" id="schema">
+  <h2>Database Schema Reference</h2>
+  <p>The database consists of <strong>22 tables</strong> plus an auto-created <code>session</code> table. Below is the complete schema documented from the migration files.</p>
+
+  <details>
+    <summary><strong>1. roles</strong> &mdash; User roles for RBAC</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>name</td><td>STRING(50)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>display_name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>permissions</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+        <tr><td>created_at / updated_at</td><td>DATE</td><td>NOT NULL</td></tr>
+      </tbody></table>
+      <p>Seeded: <code>super_admin</code>, <code>institute_admin</code>, <code>teacher</code>, <code>student</code>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>2. plans</strong> &mdash; Institute subscription plans</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>max_students</td><td>INTEGER</td><td>DEFAULT 100</td></tr>
+        <tr><td>max_teachers</td><td>INTEGER</td><td>DEFAULT 10</td></tr>
+        <tr><td>max_exams</td><td>INTEGER</td><td>DEFAULT 50</td></tr>
+        <tr><td>max_questions</td><td>INTEGER</td><td>DEFAULT 1000</td></tr>
+        <tr><td>price</td><td>DECIMAL(10,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>duration_days</td><td>INTEGER</td><td>DEFAULT 365</td></tr>
+        <tr><td>features</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+      <p>Seeded: Free (50 students), Standard (500 students, &#8377;99.99/yr), Enterprise (10K students, &#8377;499.99/yr).</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>3. institutes</strong> &mdash; Educational institute tenants</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>name</td><td>STRING(200)</td><td>NOT NULL</td></tr>
+        <tr><td>code</td><td>STRING(50)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>email</td><td>STRING(255)</td><td></td></tr>
+        <tr><td>phone</td><td>STRING(20)</td><td></td></tr>
+        <tr><td>address</td><td>TEXT</td><td></td></tr>
+        <tr><td>logo</td><td>STRING(500)</td><td></td></tr>
+        <tr><td>website</td><td>STRING(255)</td><td></td></tr>
+        <tr><td>plan_id</td><td>INTEGER</td><td>FK &rarr; plans.id, SET NULL</td></tr>
+        <tr><td>plan_expires_at</td><td>DATE</td><td></td></tr>
+        <tr><td>settings</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>4. users</strong> &mdash; All system users</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE</td></tr>
+        <tr><td>role_id</td><td>INTEGER</td><td>FK &rarr; roles.id, NOT NULL, RESTRICT</td></tr>
+        <tr><td>username</td><td>STRING(100)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>email</td><td>STRING(255)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>password</td><td>STRING(255)</td><td>NOT NULL (bcrypt)</td></tr>
+        <tr><td>first_name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>last_name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>phone</td><td>STRING(20)</td><td></td></tr>
+        <tr><td>language</td><td>STRING(10)</td><td>DEFAULT 'en'</td></tr>
+        <tr><td>is_email_verified</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>password_reset_token</td><td>STRING(255)</td><td></td></tr>
+        <tr><td>password_reset_expires</td><td>DATE</td><td></td></tr>
+        <tr><td>failed_login_attempts</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>locked_until</td><td>DATE</td><td></td></tr>
+        <tr><td>last_login</td><td>DATE</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>5. refresh_tokens</strong> &mdash; JWT refresh token storage</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>user_id</td><td>INTEGER</td><td>FK &rarr; users.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>token</td><td>STRING(500)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>expires_at</td><td>DATE</td><td>NOT NULL</td></tr>
+        <tr><td>is_revoked</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>6. classes</strong> &mdash; Classes/sections</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>section</td><td>STRING(10)</td><td></td></tr>
+        <tr><td>academic_year</td><td>STRING(20)</td><td></td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>7. subjects</strong> &mdash; Subjects offered</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>name</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>code</td><td>STRING(20)</td><td></td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>8. teachers</strong> &mdash; Teacher profiles (extends users)</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>user_id</td><td>INTEGER</td><td>FK &rarr; users.id, CASCADE, UNIQUE, NOT NULL</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>employee_id</td><td>STRING(50)</td><td></td></tr>
+        <tr><td>department</td><td>STRING(100)</td><td></td></tr>
+        <tr><td>qualification</td><td>STRING(200)</td><td></td></tr>
+        <tr><td>specialization</td><td>STRING(200)</td><td></td></tr>
+        <tr><td>joining_date</td><td>DATEONLY</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>9. students</strong> &mdash; Student profiles (extends users)</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>user_id</td><td>INTEGER</td><td>FK &rarr; users.id, CASCADE, UNIQUE, NOT NULL</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>class_id</td><td>INTEGER</td><td>FK &rarr; classes.id, SET NULL</td></tr>
+        <tr><td>roll_number</td><td>STRING(50)</td><td></td></tr>
+        <tr><td>admission_number</td><td>STRING(50)</td><td></td></tr>
+        <tr><td>date_of_birth</td><td>DATEONLY</td><td></td></tr>
+        <tr><td>gender</td><td>ENUM('male','female','other')</td><td></td></tr>
+        <tr><td>guardian_name</td><td>STRING(200)</td><td></td></tr>
+        <tr><td>guardian_phone</td><td>STRING(20)</td><td></td></tr>
+        <tr><td>enrollment_date</td><td>DATEONLY</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>10. question_banks</strong> &mdash; Collections of questions</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>subject_id</td><td>INTEGER</td><td>FK &rarr; subjects.id, SET NULL</td></tr>
+        <tr><td>created_by</td><td>INTEGER</td><td>FK &rarr; users.id, SET NULL</td></tr>
+        <tr><td>name</td><td>STRING(200)</td><td>NOT NULL</td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>category</td><td>STRING(100)</td><td></td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>11. questions</strong> &mdash; Individual questions (8 types)</summary>
+    <div class="detail-content">
+      <p>Question types: <code>mcq</code>, <code>multiple_select</code>, <code>true_false</code>, <code>fill_blank</code>, <code>match_following</code>, <code>descriptive</code>, <code>coding</code>, <code>numerical</code>.</p>
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>question_bank_id</td><td>INTEGER</td><td>FK &rarr; question_banks.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>subject_id</td><td>INTEGER</td><td>FK &rarr; subjects.id, SET NULL</td></tr>
+        <tr><td>created_by</td><td>INTEGER</td><td>FK &rarr; users.id, SET NULL</td></tr>
+        <tr><td>question_text</td><td>TEXT</td><td>NOT NULL</td></tr>
+        <tr><td>question_type</td><td>ENUM(8 types)</td><td>NOT NULL</td></tr>
+        <tr><td>difficulty</td><td>ENUM('easy','medium','hard')</td><td>DEFAULT 'medium'</td></tr>
+        <tr><td>marks</td><td>DECIMAL(5,2)</td><td>DEFAULT 1</td></tr>
+        <tr><td>negative_marks</td><td>DECIMAL(5,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>explanation</td><td>TEXT</td><td></td></tr>
+        <tr><td>media_url</td><td>STRING(500)</td><td></td></tr>
+        <tr><td>coding_language</td><td>STRING(50)</td><td></td></tr>
+        <tr><td>coding_test_cases</td><td>JSONB</td><td>DEFAULT []</td></tr>
+        <tr><td>match_pairs</td><td>JSONB</td><td>DEFAULT []</td></tr>
+        <tr><td>fill_blanks</td><td>JSONB</td><td>DEFAULT []</td></tr>
+        <tr><td>numerical_answer</td><td>DECIMAL(15,4)</td><td></td></tr>
+        <tr><td>numerical_tolerance</td><td>DECIMAL(10,4)</td><td>DEFAULT 0</td></tr>
+        <tr><td>tags</td><td>ARRAY(STRING)</td><td>DEFAULT []</td></tr>
+        <tr><td>is_active</td><td>BOOLEAN</td><td>DEFAULT true</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>12. question_options</strong> &mdash; Options for MCQ questions</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>question_id</td><td>INTEGER</td><td>FK &rarr; questions.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>option_text</td><td>TEXT</td><td>NOT NULL</td></tr>
+        <tr><td>is_correct</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>sort_order</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>13. exams</strong> &mdash; Exam/test definitions</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>subject_id</td><td>INTEGER</td><td>FK &rarr; subjects.id, SET NULL</td></tr>
+        <tr><td>created_by</td><td>INTEGER</td><td>FK &rarr; users.id, SET NULL</td></tr>
+        <tr><td>title</td><td>STRING(300)</td><td>NOT NULL</td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>instructions</td><td>TEXT</td><td></td></tr>
+        <tr><td>duration_minutes</td><td>INTEGER</td><td>NOT NULL, DEFAULT 60</td></tr>
+        <tr><td>total_marks</td><td>DECIMAL(8,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>passing_marks</td><td>DECIMAL(8,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>start_time</td><td>DATE</td><td></td></tr>
+        <tr><td>end_time</td><td>DATE</td><td></td></tr>
+        <tr><td>settings</td><td>JSONB</td><td>DEFAULT (exam settings)</td></tr>
+        <tr><td>status</td><td>ENUM('draft','scheduled','active','completed','cancelled')</td><td>DEFAULT 'draft'</td></tr>
+        <tr><td>is_published</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>14. exam_questions</strong> &mdash; Many-to-many: exams &harr; questions</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>exam_id</td><td>INTEGER</td><td>FK &rarr; exams.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>question_id</td><td>INTEGER</td><td>FK &rarr; questions.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>sort_order</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>marks_override</td><td>DECIMAL(5,2)</td><td></td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>15. exam_assignments</strong> &mdash; Exam assigned to students/classes</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>exam_id</td><td>INTEGER</td><td>FK &rarr; exams.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>student_id</td><td>INTEGER</td><td>FK &rarr; students.id, CASCADE</td></tr>
+        <tr><td>class_id</td><td>INTEGER</td><td>FK &rarr; classes.id, CASCADE</td></tr>
+        <tr><td>assigned_by</td><td>INTEGER</td><td>FK &rarr; users.id, SET NULL</td></tr>
+        <tr><td>assigned_at</td><td>DATE</td><td>DEFAULT CURRENT_TIMESTAMP</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>16. exam_attempts</strong> &mdash; Student exam attempts</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>exam_id</td><td>INTEGER</td><td>FK &rarr; exams.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>student_id</td><td>INTEGER</td><td>FK &rarr; students.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>started_at</td><td>DATE</td><td></td></tr>
+        <tr><td>submitted_at</td><td>DATE</td><td></td></tr>
+        <tr><td>time_spent_seconds</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>status</td><td>ENUM('not_started','in_progress','submitted','auto_submitted','evaluated')</td><td>DEFAULT 'not_started'</td></tr>
+        <tr><td>tab_switch_count</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>ip_address</td><td>STRING(45)</td><td></td></tr>
+        <tr><td>user_agent</td><td>TEXT</td><td></td></tr>
+        <tr><td>question_order</td><td>JSONB</td><td>DEFAULT []</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>17. student_answers</strong> &mdash; Per-question answers in an attempt</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>attempt_id</td><td>INTEGER</td><td>FK &rarr; exam_attempts.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>question_id</td><td>INTEGER</td><td>FK &rarr; questions.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>selected_option_ids</td><td>ARRAY(INTEGER)</td><td>DEFAULT []</td></tr>
+        <tr><td>text_answer</td><td>TEXT</td><td></td></tr>
+        <tr><td>numerical_answer</td><td>DECIMAL(15,4)</td><td></td></tr>
+        <tr><td>match_answer</td><td>JSONB</td><td></td></tr>
+        <tr><td>coding_answer</td><td>TEXT</td><td></td></tr>
+        <tr><td>is_correct</td><td>BOOLEAN</td><td></td></tr>
+        <tr><td>marks_awarded</td><td>DECIMAL(5,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>is_marked_for_review</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>is_evaluated</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>evaluator_remarks</td><td>TEXT</td><td></td></tr>
+        <tr><td>time_spent_seconds</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>18. results</strong> &mdash; Exam results for each attempt</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>attempt_id</td><td>INTEGER</td><td>FK &rarr; exam_attempts.id, CASCADE, UNIQUE, NOT NULL</td></tr>
+        <tr><td>exam_id</td><td>INTEGER</td><td>FK &rarr; exams.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>student_id</td><td>INTEGER</td><td>FK &rarr; students.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>total_marks</td><td>DECIMAL(8,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>obtained_marks</td><td>DECIMAL(8,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>percentage</td><td>DECIMAL(5,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>grade</td><td>STRING(5)</td><td></td></tr>
+        <tr><td>rank</td><td>INTEGER</td><td></td></tr>
+        <tr><td>is_passed</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>correct_count</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>wrong_count</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>unattempted_count</td><td>INTEGER</td><td>DEFAULT 0</td></tr>
+        <tr><td>accuracy</td><td>DECIMAL(5,2)</td><td>DEFAULT 0</td></tr>
+        <tr><td>is_published</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>published_at</td><td>DATE</td><td></td></tr>
+        <tr><td>analytics</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>19. certificates</strong> &mdash; Generated certificate records</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>result_id</td><td>INTEGER</td><td>FK &rarr; results.id, CASCADE, UNIQUE, NOT NULL</td></tr>
+        <tr><td>student_id</td><td>INTEGER</td><td>FK &rarr; students.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>exam_id</td><td>INTEGER</td><td>FK &rarr; exams.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>certificate_number</td><td>STRING(100)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>qr_code</td><td>STRING(500)</td><td></td></tr>
+        <tr><td>verification_code</td><td>STRING(100)</td><td>NOT NULL, UNIQUE</td></tr>
+        <tr><td>file_path</td><td>STRING(500)</td><td></td></tr>
+        <tr><td>issued_at</td><td>DATE</td><td>DEFAULT CURRENT_TIMESTAMP</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>20. notifications</strong> &mdash; In-app notifications</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>user_id</td><td>INTEGER</td><td>FK &rarr; users.id, CASCADE, NOT NULL</td></tr>
+        <tr><td>title</td><td>STRING(300)</td><td>NOT NULL</td></tr>
+        <tr><td>message</td><td>TEXT</td><td>NOT NULL</td></tr>
+        <tr><td>type</td><td>ENUM('info','success','warning','error','exam','result')</td><td>DEFAULT 'info'</td></tr>
+        <tr><td>link</td><td>STRING(500)</td><td></td></tr>
+        <tr><td>is_read</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+        <tr><td>read_at</td><td>DATE</td><td></td></tr>
+        <tr><td>metadata</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>21. activity_logs</strong> &mdash; User activity audit trail</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>user_id</td><td>INTEGER</td><td>FK &rarr; users.id, SET NULL</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, SET NULL</td></tr>
+        <tr><td>action</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>entity_type</td><td>STRING(50)</td><td></td></tr>
+        <tr><td>entity_id</td><td>INTEGER</td><td></td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>ip_address</td><td>STRING(45)</td><td></td></tr>
+        <tr><td>user_agent</td><td>TEXT</td><td></td></tr>
+        <tr><td>metadata</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>22. settings</strong> &mdash; Key-value application settings</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>id</td><td>INTEGER</td><td>PK, AUTO INCREMENT</td></tr>
+        <tr><td>institute_id</td><td>INTEGER</td><td>FK &rarr; institutes.id, CASCADE</td></tr>
+        <tr><td>key</td><td>STRING(100)</td><td>NOT NULL</td></tr>
+        <tr><td>value</td><td>JSONB</td><td>DEFAULT {}</td></tr>
+        <tr><td>category</td><td>STRING(50)</td><td>DEFAULT 'general'</td></tr>
+        <tr><td>description</td><td>TEXT</td><td></td></tr>
+        <tr><td>is_global</td><td>BOOLEAN</td><td>DEFAULT false</td></tr>
+      </tbody></table>
+      <p>Unique index: <code>(institute_id, key)</code>.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><strong>23. session</strong> &mdash; Express session storage (auto-created)</summary>
+    <div class="detail-content">
+      <table><thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead><tbody>
+        <tr><td>sid</td><td>VARCHAR</td><td>PK</td></tr>
+        <tr><td>sess</td><td>JSON</td><td>NOT NULL</td></tr>
+        <tr><td>expire</td><td>TIMESTAMP</td><td>NOT NULL</td></tr>
+      </tbody></table>
+    </div>
+  </details>
+</section>
+
+<!-- ER Diagram -->
+<section class="section" id="er-diagram">
+  <h2>Entity-Relationship Diagram</h2>
+  <div class="mermaid">
+<pre>
+erDiagram
+    roles ||--o{ users : "has"
+    plans ||--o{ institutes : "subscribes"
+    institutes ||--o{ users : "belongs_to"
+    institutes ||--o{ classes : "has"
+    institutes ||--o{ subjects : "offers"
+    institutes ||--o{ teachers : "employs"
+    institutes ||--o{ students : "enrolls"
+    institutes ||--o{ question_banks : "owns"
+    institutes ||--o{ exams : "creates"
+    institutes ||--o{ activity_logs : "tracks"
+    users ||--|| teachers : "extends"
+    users ||--|| students : "extends"
+    users ||--o{ refresh_tokens : "has"
+    users ||--o{ notifications : "receives"
+    users ||--o{ activity_logs : "performs"
+    classes ||--o{ students : "contains"
+    subjects ||--o{ question_banks : "categorizes"
+    subjects ||--o{ questions : "classifies"
+    subjects ||--o{ exams : "tests"
+    students ||--o{ exam_attempts : "takes"
+    students ||--o{ exam_assignments : "assigned"
+    students ||--o{ results : "gets"
+    students ||--o{ certificates : "earns"
+    question_banks ||--o{ questions : "contains"
+    questions ||--o{ question_options : "has"
+    questions ||--o{ exam_questions : "included_in"
+    exams ||--o{ exam_questions : "includes"
+    exams ||--o{ exam_assignments : "assigned_to"
+    exams ||--o{ exam_attempts : "has"
+    exams ||--o{ results : "produces"
+    exams ||--o{ certificates : "issued_for"
+    exam_attempts ||--|| results : "yields"
+    exam_attempts ||--o{ student_answers : "contains"
+    results ||--|| certificates : "certifies"
+</pre>
+  </div>
+</section>
+
+<!-- Backup & Restore -->
+<section class="section" id="backup-restore">
+  <h2>Database Backup &amp; Restore</h2>
+  <h3>PostgreSQL Backup</h3>
+  <pre><code># Full database backup (SQL format)
+pg_dump -U postgres -h localhost -d online_quiz_db > backup_$(date +%Y%m%d).sql
+
+# Custom format (compressed, supports parallel restore)
+pg_dump -U postgres -h localhost -Fc -d online_quiz_db > backup.dump
+
+# Schema only (no data)
+pg_dump -U postgres -h localhost -d online_quiz_db --schema-only > schema.sql
+
+# Data only (no schema)
+pg_dump -U postgres -h localhost -d online_quiz_db --data-only > data.sql</code></pre>
+  <h3>PostgreSQL Restore</h3>
+  <pre><code># Restore SQL format
+psql -U postgres -h localhost -d online_quiz_db < backup_file.sql
+
+# Restore custom format (with parallel jobs)
+pg_restore -U postgres -h localhost -d online_quiz_db -j 4 backup.dump
+
+# Drop and recreate before restore
+psql -U postgres -c "DROP DATABASE IF EXISTS online_quiz_db;"
+psql -U postgres -c "CREATE DATABASE online_quiz_db;"
+pg_restore -U postgres -h localhost -d online_quiz_db backup.dump</code></pre>
+  <h3>Migration Commands</h3>
+  <pre><code># Run all pending migrations
+npm run db:migrate
+
+# Undo last migration
+npm run db:migrate:undo
+
+# Run all seeders
+npm run db:seed
+
+# Reset database (undo all + migrate + seed)
+npm run db:reset
+
+# Using sequelize-cli directly
+npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate:undo:all
+npx sequelize-cli db:seed:all</code></pre>
+</section>
+<!-- Running Locally -->
+<section class="section" id="running">
+  <h2>Running the Project Locally</h2>
+  <h3>Development Mode</h3>
+  <pre><code># Start with auto-reload (nodemon)
+npm run dev
+
+# Access: http://localhost:3000
+# API Docs: http://localhost:3000/api-docs
+# Health: http://localhost:3000/health</code></pre>
+  <h3>Production Mode</h3>
+  <pre><code># Set environment
+set NODE_ENV=production
+
+# Start server
+npm start
+
+# Or use PM2 (recommended)
+npm install -g pm2
+pm2 start src/app.js --name olq
+pm2 save
+pm2 startup</code></pre>
+  <h3>Startup Sequence</h3>
+  <ol class="step-list">
+    <li class="step"><strong>Environment Loading</strong> &mdash; <code>dotenv</code> loads <code>.env</code></li>
+    <li class="step"><strong>Express Middleware</strong> &mdash; Helmet, CORS, compression, Morgan, rate limiting, body parsers, cookie parser, method override</li>
+    <li class="step"><strong>Session Store</strong> &mdash; connect-pg-simple creates/uses <code>session</code> table</li>
+    <li class="step"><strong>View Engine</strong> &mdash; EJS configured</li>
+    <li class="step"><strong>Static Files</strong> &mdash; public + uploads directories</li>
+    <li class="step"><strong>Swagger</strong> &mdash; OpenAPI docs at <code>/api-docs</code></li>
+    <li class="step"><strong>Routes</strong> &mdash; All modules mounted under <code>/</code> and <code>/api/v1</code></li>
+    <li class="step"><strong>Error Handlers</strong> &mdash; 404 + global error handler</li>
+    <li class="step"><strong>Database</strong> &mdash; Sequelize authenticates; in dev, syncs models</li>
+    <li class="step"><strong>Server Start</strong> &mdash; Express listens on configured port; network URL displayed</li>
+  </ol>
+</section>
+
+<!-- API Reference -->
+<section class="section" id="api">
+  <h2>API Reference</h2>
+  <p>Full REST API under <code>/api/v1</code>. Interactive Swagger docs at <code>http://localhost:3000/api-docs</code>.</p>
+  <div class="alert alert-info">The same controller methods handle both EJS page rendering and JSON API responses, differentiated by the request path prefix.</div>
+
+  <h3>Authentication</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/auth/login</code></td><td>Show login page</td><td>No</td></tr>
+      <tr><td>POST</td><td><code>/auth/login</code></td><td>Authenticate user</td><td>No</td></tr>
+      <tr><td>GET/POST</td><td><code>/auth/logout</code></td><td>Logout</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/auth/forgot-password</code></td><td>Show forgot password form</td><td>No</td></tr>
+      <tr><td>POST</td><td><code>/auth/forgot-password</code></td><td>Send reset email</td><td>No</td></tr>
+      <tr><td>GET</td><td><code>/auth/reset-password/:token</code></td><td>Show reset form</td><td>No</td></tr>
+      <tr><td>POST</td><td><code>/auth/reset-password/:token</code></td><td>Reset password</td><td>No</td></tr>
+      <tr><td>GET</td><td><code>/auth/captcha</code></td><td>Get SVG CAPTCHA</td><td>No</td></tr>
+      <tr><td>POST</td><td><code>/auth/refresh-token</code></td><td>Refresh JWT token</td><td>No</td></tr>
+      <tr><td>POST</td><td><code>/auth/change-password</code></td><td>Change password</td><td>Yes</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Exams</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/exams</code></td><td>List exams</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/exams/create</code></td><td>Create exam form</td><td>Admin/Teacher</td></tr>
+      <tr><td>POST</td><td><code>/exams</code></td><td>Create exam</td><td>Admin/Teacher</td></tr>
+      <tr><td>GET</td><td><code>/exams/:id</code></td><td>View exam details</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/exams/assign</code></td><td>Assign exam</td><td>Admin/Teacher</td></tr>
+      <tr><td>GET</td><td><code>/exams/:id/start</code></td><td>Start attempt</td><td>Student</td></tr>
+      <tr><td>POST</td><td><code>/exams/answers/save</code></td><td>Save answer</td><td>Student</td></tr>
+      <tr><td>POST</td><td><code>/exams/attempts/:id/submit</code></td><td>Submit attempt</td><td>Student</td></tr>
+      <tr><td>POST</td><td><code>/exams/attempts/:id/tab-switch</code></td><td>Log tab switch</td><td>Student</td></tr>
+      <tr><td>GET</td><td><code>/exams/:id/edit-questions</code></td><td>Edit questions form</td><td>Admin/Teacher</td></tr>
+      <tr><td>POST</td><td><code>/exams/:id/edit-questions</code></td><td>Update questions</td><td>Admin/Teacher</td></tr>
+      <tr><td>POST</td><td><code>/exams/:id/status</code></td><td>Change status</td><td>Admin/Teacher</td></tr>
+      <tr><td>POST</td><td><code>/exams/:id/reset</code></td><td>Reset exam</td><td>Admin/Teacher</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Questions &amp; Banks</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/questions/banks</code></td><td>List question banks</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/questions/banks/create</code></td><td>Create bank form</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/questions/banks</code></td><td>Create bank</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/questions/banks/:id</code></td><td>List questions in bank</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/questions/create</code></td><td>Create question form</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/questions</code></td><td>Create question</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/questions/:id</code></td><td>View question</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/questions/:id/edit</code></td><td>Edit question form</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/questions/:id</code></td><td>Update question</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/questions/:id/delete</code></td><td>Delete question</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/questions/bulk-upload</code></td><td>Bulk upload CSV</td><td>Yes</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Results</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/results/:id</code></td><td>View result</td><td>Yes</td></tr>
+      <tr><td>POST</td><td><code>/results/:id/publish</code></td><td>Publish result</td><td>Admin/Teacher</td></tr>
+      <tr><td>POST</td><td><code>/results/evaluate</code></td><td>Evaluate subjective</td><td>Admin/Teacher</td></tr>
+      <tr><td>GET</td><td><code>/results/:id/certificate</code></td><td>Download PDF certificate</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/results/verify/:code</code></td><td>Verify certificate (public)</td><td>No</td></tr>
+      <tr><td>GET</td><td><code>/results/student/:id/report</code></td><td>Student report</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/results/exam/:id/stats</code></td><td>Exam statistics</td><td>Yes</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Admin (Super Admin)</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/admin/institutes</code></td><td>List institutes</td><td>Super Admin</td></tr>
+      <tr><td>POST</td><td><code>/admin/institutes</code></td><td>Create institute</td><td>Super Admin</td></tr>
+      <tr><td>GET</td><td><code>/admin/plans</code></td><td>List plans</td><td>Super Admin</td></tr>
+      <tr><td>GET</td><td><code>/admin/users</code></td><td>List users</td><td>Super Admin</td></tr>
+      <tr><td>POST</td><td><code>/admin/users</code></td><td>Create user</td><td>Super Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/admin/users/:id/edit</code></td><td>Edit user</td><td>Super Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/admin/users/delete/:id</code></td><td>Delete user</td><td>Super Admin</td></tr>
+      <tr><td>POST</td><td><code>/admin/backup</code></td><td>Backup database</td><td>Super Admin</td></tr>
+      <tr><td>GET</td><td><code>/admin/settings</code></td><td>View settings</td><td>Super Admin</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Institute Admin</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/institute/teachers</code></td><td>List teachers</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/teachers/create</code></td><td>Create teacher</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/teachers/:id/edit</code></td><td>Edit teacher</td><td>Institute Admin</td></tr>
+      <tr><td>GET</td><td><code>/institute/students</code></td><td>List students</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/students/create</code></td><td>Create student</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/students/:id/edit</code></td><td>Edit student</td><td>Institute Admin</td></tr>
+      <tr><td>GET</td><td><code>/institute/classes</code></td><td>List classes</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/classes/create</code></td><td>Create class</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/classes/:id/edit</code></td><td>Edit class</td><td>Institute Admin</td></tr>
+      <tr><td>GET</td><td><code>/institute/subjects</code></td><td>List subjects</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/subjects/create</code></td><td>Create subject</td><td>Institute Admin</td></tr>
+      <tr><td>GET/POST</td><td><code>/institute/subjects/:id/edit</code></td><td>Edit subject</td><td>Institute Admin</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Notifications &amp; Reports</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Auth</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/notifications</code></td><td>List notifications</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/notifications/unread-count</code></td><td>Unread count</td><td>Yes</td></tr>
+      <tr><td>PUT</td><td><code>/notifications/:id/read</code></td><td>Mark read</td><td>Yes</td></tr>
+      <tr><td>PUT</td><td><code>/notifications/read-all</code></td><td>Mark all read</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/reports</code></td><td>Reports dashboard</td><td>Admin/Teacher</td></tr>
+      <tr><td>GET</td><td><code>/dashboard</code></td><td>Role-based dashboard</td><td>Yes</td></tr>
+      <tr><td>GET</td><td><code>/student/results</code></td><td>Student results</td><td>Student</td></tr>
+      <tr><td>GET</td><td><code>/student/progress</code></td><td>Student progress</td><td>Student</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- Authentication System -->
+<section class="section" id="auth-system">
+  <h2>Authentication System</h2>
+  <h3>Login Flow</h3>
+  <ol class="step-list">
+    <li class="step">Navigate to <code>/auth/login</code> &mdash; form with optional SVG CAPTCHA</li>
+    <li class="step">Submit credentials (identifier + password + captcha) via POST</li>
+    <li class="step">Validate input using express-validator</li>
+    <li class="step">Verify CAPTCHA text against session-stored value</li>
+    <li class="step"><code>authService.login()</code> looks up user by username or email</li>
+    <li class="step">bcrypt.compare() verifies password; failures increment <code>failed_login_attempts</code></li>
+    <li class="step">After 5 failures, account locked for 15 minutes</li>
+    <li class="step">On success: JWT access token (15 min) + refresh token (7 days) generated</li>
+    <li class="step">Session established with <code>userId</code> and <code>accessToken</code></li>
+    <li class="step">Redirect based on role: super_admin, institute_admin, teacher, student</li>
+  </ol>
+
+  <h3>JWT &amp; Session Architecture</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Component</th><th>Details</th></tr></thead><tbody>
+      <tr><td>Token Type</td><td>JWT (HMAC SHA256)</td></tr>
+      <tr><td>Access Token</td><td>15 min, stored in session + optional cookie</td></tr>
+      <tr><td>Refresh Token</td><td>7 days, stored in <code>refresh_tokens</code> table (revocable)</td></tr>
+      <tr><td>Session Store</td><td>PostgreSQL via connect-pg-simple</td></tr>
+      <tr><td>Auth Middleware</td><td>Bearer header &gt; session &gt; cookie (fallback chain)</td></tr>
+      <tr><td>Password Security</td><td>bcrypt (12 rounds), account lockout after 5 failures</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Default Credentials</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead><tbody>
+      <tr><td>Super Admin</td><td><code>superadmin</code></td><td><code>Admin@123</code></td></tr>
+      <tr><td>Institute Admin</td><td><code>instadmin</code></td><td><code>Admin@123</code></td></tr>
+      <tr><td>Teacher</td><td><code>teacher1</code></td><td><code>Admin@123</code></td></tr>
+      <tr><td>Student</td><td><code>student1</code></td><td><code>Admin@123</code></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- RBAC -->
+<section class="section" id="roles">
+  <h2>Role-Based Access Control (RBAC)</h2>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Role</th><th>Slug</th><th>Access Level</th></tr></thead><tbody>
+      <tr><td><span class="badge badge-danger">Super Admin</span></td><td><code>super_admin</code></td><td>Full system access across all tenants</td></tr>
+      <tr><td><span class="badge badge-warning">Institute Admin</span></td><td><code>institute_admin</code></td><td>Manage teachers, students, classes, subjects within institute</td></tr>
+      <tr><td><span class="badge badge-info">Teacher</span></td><td><code>teacher</code></td><td>Create/edit exams, questions, view results</td></tr>
+      <tr><td><span class="badge badge-success">Student</span></td><td><code>student</code></td><td>Attempt exams, view own results and certificates</td></tr>
+    </tbody></table>
+  </div>
+  <p>The <code>instituteScope</code> middleware auto-filters data by institute. Super Admin bypasses this filter.</p>
+  <pre><code>// Example: protect routes by role
+router.get('/teachers',
+  authenticate,
+  authorize('institute_admin'),
+  instituteController.listTeachers
+);
+
+// Multiple roles allowed
+router.get('/exams',
+  authenticate,
+  authorize('super_admin', 'institute_admin', 'teacher', 'student'),
+  instituteScope,
+  examController.list
+);</code></pre>
+</section>
+<!-- Deployment Overview -->
+<section class="section" id="deploy-overview">
+  <h2>Deployment</h2>
+  <p>The Online Quiz System can be deployed using Docker, PM2, or to various cloud platforms. Below are complete step-by-step guides.</p>
+</section>
+
+<!-- Docker -->
+<section class="section" id="deploy-docker">
+  <h3>Docker Deployment</h3>
+  <p>Multi-stage Dockerfile (Node 20 Alpine) + docker-compose with PostgreSQL 16.</p>
+  <pre><code># Start services
+docker-compose up -d
+
+# Run migrations
+docker-compose exec app npx sequelize-cli db:migrate
+
+# Seed data
+docker-compose exec app npx sequelize-cli db:seed:all
+
+# View logs
+docker-compose logs -f app
+
+# Rebuild after code changes
+docker-compose up -d --build app
+
+# Stop
+docker-compose down</code></pre>
+  <div class="alert alert-warning">Change <code>JWT_SECRET</code>, <code>JWT_REFRESH_SECRET</code>, <code>SESSION_SECRET</code> in <code>docker-compose.yml</code> before production.</div>
+</section>
+
+<!-- PM2 -->
+<section class="section" id="deploy-pm2">
+  <h3>PM2 Deployment</h3>
+  <pre><code># Install PM2 globally
+npm install -g pm2
+
+# Start application
+pm2 start src/app.js --name olq
+
+# Save process list (for reboot restart)
+pm2 save
+
+# Generate startup script
+pm2 startup
+
+# View status
+pm2 status
+
+# View logs
+pm2 logs olq
+
+# Monitor (real-time dashboard)
+pm2 monit
+
+# Restart
+pm2 restart olq
+
+# Reload (zero-downtime)
+pm2 reload olq
+
+# Cluster mode (multi-core)
+pm2 start src/app.js --name olq -i max
+
+# Stop
+pm2 stop olq
+
+# Delete from PM2
+pm2 delete olq</code></pre>
+</section>
+
+<!-- Nginx -->
+<section class="section" id="deploy-nginx">
+  <h3>Nginx Configuration</h3>
+  <pre><code># HTTP -> HTTPS redirect
+server {
+    listen 80;
+    server_name yourdomain.com;
+    return 301 https://;
+}
+
+# HTTPS server
+server {
+    listen 443 ssl http2;
+    server_name yourdomain.com;
+
+    ssl_certificate /etc/letsencrypt/live/yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/yourdomain.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade ;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host System.Management.Automation.Internal.Host.InternalHost;
+        proxy_set_header X-Real-IP ;
+        proxy_set_header X-Forwarded-For ;
+        proxy_set_header X-Forwarded-Proto ;
+        proxy_cache_bypass ;
+    }
+
+    location /uploads {
+        alias /var/www/online-quiz-system/uploads;
+        expires 30d;
+    }
+}</code></pre>
+</section>
+
+<!-- SSL -->
+<section class="section" id="deploy-ssl">
+  <h3>SSL Certificate (Let's Encrypt)</h3>
+  <pre><code># Install Certbot
+sudo apt update
+sudo apt install certbot python3-certbot-nginx -y
+
+# Obtain certificate (auto-configures Nginx)
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+
+# Test auto-renewal
+sudo certbot renew --dry-run
+
+# Check certificate status
+sudo certbot certificates</code></pre>
+</section>
+
+<!-- Vercel -->
+<section class="section" id="deploy-vercel">
+  <h3>Vercel Deployment</h3>
+  <div class="alert alert-warning"><strong>Limitation:</strong> Vercel is serverless and cannot run long-running Express processes or PostgreSQL. Use for static frontend only, with backend elsewhere.</div>
+  <pre><code>// vercel.json
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://your-backend.com/api/" }
+  ]
+}
+
+# Deploy backend on Railway/Render/VPS, then:
+npx vercel --prod</code></pre>
+  <p><strong>Recommendation:</strong> Use Railway, Render, or a VPS instead.</p>
+</section>
+
+<!-- Render -->
+<section class="section" id="deploy-render">
+  <h3>Render Deployment</h3>
+  <pre><code>1. Create Render account at https://render.com
+
+2. Create PostgreSQL database:
+   - Dashboard -> PostgreSQL -> New PostgreSQL
+   - Name: olq-db, Database: online_quiz_db
+   - Copy Internal Database URL
+
+3. Create Web Service:
+   - Connect GitHub repo
+   - Runtime: Node
+   - Build: npm install
+   - Start: node src/app.js
+   - Plan: Starter (/mo)
+
+4. Environment Variables:
+   NODE_ENV=production
+   PORT=10000
+   APP_URL=https://your-app.onrender.com
+   DB_HOST=&lt;from-render-postgres&gt;
+   DB_PORT=5432
+   DB_NAME=online_quiz_db
+   DB_USER=postgres
+   DB_PASSWORD=&lt;from-render-postgres&gt;
+   JWT_SECRET=&lt;generate-strong&gt;
+   JWT_REFRESH_SECRET=&lt;generate-strong&gt;
+   SESSION_SECRET=&lt;generate-strong&gt;
+
+5. Run migrations (Shell tab):
+   npx sequelize-cli db:migrate
+   npx sequelize-cli db:seed:all</code></pre>
+</section>
+
+<!-- Railway -->
+<section class="section" id="deploy-railway">
+  <h3>Railway Deployment</h3>
+  <pre><code>1. Create Railway account at https://railway.app
+
+2. Install CLI: npm install -g @railway/cli
+
+3. Railway login and init:
+   railway login
+   railway init
+
+4. Add PostgreSQL plugin:
+   railway plugin add postgresql
+
+5. Deploy:
+   railway up
+
+6. Or use GitHub integration:
+   - Dashboard -> New Project -> Deploy from GitHub repo
+
+7. Environment variables (set in dashboard):
+   Same as Render (see above)
+
+8. Run migrations:
+   railway run npx sequelize-cli db:migrate
+   railway run npx sequelize-cli db:seed:all</code></pre>
+</section>
+
+<!-- DigitalOcean -->
+<section class="section" id="deploy-digitalocean">
+  <h3>DigitalOcean Deployment</h3>
+  <h4>Option A: App Platform (PaaS)</h4>
+  <pre><code>1. Create DigitalOcean account
+
+2. Create PostgreSQL database (Basic /mo)
+
+3. Create App:
+   - Connect GitHub repo
+   - Plan: Basic /mo
+   - Set HTTP port: 3000
+   - Add env variables (same as Render)
+   - Deploy
+
+4. Run migrations via Console:
+   npx sequelize-cli db:migrate
+   npx sequelize-cli db:seed:all</code></pre>
+  <h4>Option B: VPS (Droplet)</h4>
+  <pre><code>1. Create Ubuntu 22.04 Droplet (Basic /mo)
+
+2. SSH and setup:
+   ssh root@your-droplet-ip
+   apt update && apt upgrade -y
+   curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+   apt install -y nodejs git nginx postgresql postgresql-contrib
+   npm install -g pm2
+
+3. Clone and deploy:
+   git clone &lt;your-repo&gt; /var/www/online-quiz-system
+   cd /var/www/online-quiz-system
+   npm ci --only=production
+   cp .env.example .env
+   # Edit .env with production values
+   npm run db:migrate
+   npm run db:seed
+   pm2 start src/app.js --name olq
+   pm2 save
+
+4. Configure Nginx (see Nginx section above)</code></pre>
+</section>
+
+<!-- AWS -->
+<section class="section" id="deploy-aws">
+  <h3>AWS Deployment</h3>
+  <h4>EC2 + RDS</h4>
+  <pre><code>1. Create RDS PostgreSQL instance:
+   - AWS Console -> RDS -> Create database
+   - Engine: PostgreSQL 16
+   - DB instance: db.t3.micro (free tier eligible)
+   - DB name: online_quiz_db
+   - Master username: postgres
+   - Note endpoint, port, password
+
+2. Launch EC2 instance:
+   - AMI: Ubuntu 22.04 LTS
+   - Instance: t3.micro
+   - Security group: allow SSH (22), HTTP (80), HTTPS (443)
+   - Add RDS security group access
+
+3. SSH into EC2 and deploy:
+   ssh ubuntu@your-ec2-ip
+   sudo apt update && sudo apt upgrade -y
+   curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+   sudo apt install -y nodejs git nginx
+   npm install -g pm2
+
+   git clone &lt;your-repo&gt; /var/www/online-quiz-system
+   cd /var/www/online-quiz-system
+   npm ci --only=production
+   cp .env.example .env
+   # Edit .env: DB_HOST=RDS-endpoint, DB_NAME=online_quiz_db, etc.
+   NODE_ENV=production npm run db:migrate
+   NODE_ENV=production npm run db:seed
+   pm2 start src/app.js --name olq
+   pm2 save
+
+4. Configure Nginx + SSL (see Nginx + SSL sections above)
+
+5. (Optional) S3 for uploads:
+   - Create S3 bucket
+   - Update .env UPLOAD_PATH to use S3
+   - Install aws-sdk for S3 integration</code></pre>
+</section>
+
+<!-- Hostinger -->
+<section class="section" id="deploy-hostinger">
+  <h3>Hostinger VPS Deployment</h3>
+  <pre><code>1. Purchase Hostinger VPS (Ubuntu 22.04)
+2. SSH into server: ssh root@your-vps-ip
+
+3. Installation:
+   apt update && apt upgrade -y
+   curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+   apt install -y nodejs git nginx postgresql postgresql-contrib
+   npm install -g pm2
+
+4. Configure PostgreSQL:
+   sudo -u postgres psql
+   CREATE DATABASE online_quiz_db;
+   CREATE USER postgres WITH PASSWORD 'strong_password';
+   GRANT ALL PRIVILEGES ON DATABASE online_quiz_db TO postgres;
+   \q
+
+5. Deploy app:
+   git clone &lt;your-repo&gt; /var/www/online-quiz-system
+   cd /var/www/online-quiz-system
+   npm ci --only=production
+   cp .env.example .env
+   # Configure .env with production values
+   npm run db:migrate
+   npm run db:seed
+   pm2 start src/app.js --name olq
+   pm2 save
+
+6. Configure Nginx (see Nginx section), install SSL (see SSL section)</code></pre>
+</section>
+
+<!-- GoDaddy -->
+<section class="section" id="deploy-godaddy">
+  <h3>GoDaddy VPS Deployment</h3>
+  <p>Same steps as Hostinger VPS. GoDaddy VPS typically runs CentOS/Ubuntu. Adjust package manager accordingly.</p>
+  <pre><code># For Ubuntu:
+apt update && apt upgrade -y
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+apt install -y nodejs git nginx postgresql postgresql-contrib
+npm install -g pm2
+
+# For CentOS/RHEL:
+dnf update -y
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+dnf install -y nodejs git nginx postgresql postgresql-server
+npm install -g pm2
+
+# Follow same clone, migrate, and start steps as Hostinger</code></pre>
+</section>
+
+<!-- Linode -->
+<section class="section" id="deploy-linode">
+  <h3>Linode VPS Deployment</h3>
+  <pre><code>1. Create Linode (Ubuntu 22.04, Nanode /mo or higher)
+2. SSH: ssh root@your-linode-ip
+
+3. Same setup as Hostinger VPS above.
+   Linode provides good documentation for Node.js + PostgreSQL setup.
+
+4. For managed database: Linode also offers Managed PostgreSQL
+   - Provision via Cloud Manager
+   - Use the connection string in .env</code></pre>
+</section>
+
+<!-- Azure -->
+<section class="section" id="deploy-azure">
+  <h3>Azure Deployment</h3>
+  <h4>App Service + Database for PostgreSQL</h4>
+  <pre><code>1. Create Azure Database for PostgreSQL Flexible Server:
+   - Portal -> Azure Database for PostgreSQL -> Create
+   - Server name: olq-postgres
+   - Database: online_quiz_db
+   - Admin user: postgres
+   - Allow Azure services access
+
+2. Create App Service:
+   - Portal -> App Services -> Create
+   - Runtime stack: Node.js 20 LTS
+   - Sku: B1 (Basic) or higher
+   - Deployment: GitHub Actions (auto-setup)
+
+3. App Settings (Environment Variables):
+   Same as Render deployment (see Render section)
+   Use @type connection string for PostgreSQL
+
+4. Enable SSH for migrations:
+   az webapp ssh --resource-group &lt;group&gt; --name &lt;app-name&gt;
+   # Then run: npx sequelize-cli db:migrate
+
+5. Or use Azure Cloud Shell:
+   az webapp ssh --resource-group myGroup --name myApp
+   cd /home/site/wwwroot
+   npx sequelize-cli db:migrate
+   npx sequelize-cli db:seed:all</code></pre>
+</section>
+
+<!-- Supabase -->
+<section class="section" id="deploy-supabase">
+  <h3>Supabase (Database Hosting)</h3>
+  <pre><code>1. Create Supabase account at https://supabase.com
+
+2. Create new project:
+   - Name: Online Quiz System
+   - Database Password: &lt;strong-password&gt;
+   - Region: Choose closest
+
+3. Get connection string:
+   - Project Settings -> Database -> Connection string (URI)
+   - Note: host, port, database (online_quiz_db), user, password
+
+4. Run migrations:
+   # Option 1: From local machine
+   DB_HOST=&lt;supabase-host&gt; DB_NAME=online_quiz_db DB_USER=postgres DB_PASSWORD=&lt;pw&gt; npx sequelize-cli db:migrate
+
+   # Option 2: From the app server (if already deployed)
+   psql &lt;connection-string&gt; -f database/migrations/*.js
+
+5. Update your .env:
+   DB_HOST=&lt;supabase-host&gt;
+   DB_PORT=5432
+   DB_NAME=online_quiz_db
+   DB_USER=postgres
+   DB_PASSWORD=&lt;your-password&gt;
+
+Note: Supabase provides PostgreSQL 15+ with built-in auth, realtime, and storage.
+You can use it as the backend database while hosting the Node.js app elsewhere.</code></pre>
+</section>
+
+<!-- Coolify -->
+<section class="section" id="deploy-coolify">
+  <h3>Coolify (Self-Hosted PaaS)</h3>
+  <pre><code>1. Deploy Coolify on your server:
+   curl -fsSL https://get.coolify.io | bash
+
+2. Access Coolify dashboard at http://your-server:3000
+
+3. Add your GitHub/GitLab repository
+
+4. Create new resource:
+   - Type: Service
+   - Select your repo (online-quiz-system)
+   - Build pack: Node.js
+   - Port: 3000
+
+5. Add PostgreSQL database resource:
+   - Coolify auto-creates and links the database
+
+6. Environment variables (auto-populated with DB link):
+   NODE_ENV=production
+   PORT=3000
+   DB_HOST=&lt;auto-from-coolify&gt;
+   DB_NAME=online_quiz_db
+   DB_USER=postgres
+   DB_PASSWORD=&lt;auto-from-coolify&gt;
+   JWT_SECRET=&lt;generate&gt;
+   JWT_REFRESH_SECRET=&lt;generate&gt;
+   SESSION_SECRET=&lt;generate&gt;
+
+7. Deploy:
+   - Click "Deploy"
+   - Coolify auto-deploys on git push
+
+8. Run migrations via Coolify terminal</code></pre>
+</section>
+<!-- Security -->
+<section class="section" id="security">
+  <h2>Security Guide</h2>
+  <div class="overview-grid">
+    <div class="overview-card"><h4>Environment Variables</h4><p>All secrets stored in <code>.env</code>, never committed to git (<code>.gitignore</code> includes <code>.env</code>).</p></div>
+    <div class="overview-card"><h4>Password Security</h4><p>bcrypt with 12 rounds. Account lockout after 5 failed attempts (15 min).</p></div>
+    <div class="overview-card"><h4>Rate Limiting</h4><p>100 requests/15min on <code>/api/</code>, 20 requests/15min on <code>/auth/login</code>.</p></div>
+    <div class="overview-card"><h4>CORS</h4><p>Configured with <code>origin: true</code> (any origin), credentials enabled.</p></div>
+    <div class="overview-card"><h4>Helmet CSP</h4><p>Content Security Policy with strict directives for scripts, styles, fonts.</p></div>
+    <div class="overview-card"><h4>HTTPS</h4><p>Redirect HTTP to HTTPS in production via Nginx. Let's Encrypt SSL.</p></div>
+    <div class="overview-card"><h4>Session Security</h4><p>HTTP-only cookies, secure flag in production, session stored in PostgreSQL.</p></div>
+    <div class="overview-card"><h4>Input Validation</h4><p>express-validator validates all inputs. Rate limiters prevent brute force.</p></div>
+  </div>
+</section>
+
+<!-- Troubleshooting -->
+<section class="section" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <details>
+    <summary><strong>Database Connection Failed</strong></summary>
+    <div class="detail-content">
+      <p><strong>Causes:</strong> Wrong credentials, PostgreSQL not running, host/port unreachable.</p>
+      <pre><code># Check PostgreSQL is running
+sudo systemctl status postgresql
+
+# Test connection
+psql -U postgres -h localhost -d online_quiz_db
+
+# Verify .env values match your PostgreSQL config
+echo DB_HOST= DB_PORT= DB_NAME=
+
+# Check PostgreSQL port
+sudo ss -tlnp | grep 5432</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>Build Failed</strong></summary>
+    <div class="detail-content">
+      <p><strong>Causes:</strong> Missing dependencies, Node.js version mismatch.</p>
+      <pre><code># Check Node.js version
+node --version   # Must be 18+
+
+# Clear npm cache and reinstall
+rm -rf node_modules package-lock.json
+npm cache clean --force
+npm install</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>Port Already In Use</strong></summary>
+    <div class="detail-content">
+      <pre><code># Find process using port 3000
+netstat -ano | findstr :3000
+
+# Kill the process (Windows)
+taskkill /PID &lt;PID&gt; /F
+
+# Or change PORT in .env</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>EJS Template Errors</strong></summary>
+    <div class="detail-content">
+      <p>Check the view file references. Common issues:</p>
+      <ul>
+        <li>Missing partial: ensure <code>&lt;%- include('../partials/navbar') %&gt;</code> path is correct</li>
+        <li><code>locals</code> variables not passed: check controller for <code>res.render('view', { data })</code></li>
+        <li>Sequelize data is not plain JSON: use <code>.toJSON()</code> or <code>.get({ plain: true })</code></li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary><strong>Nginx 502 Bad Gateway</strong></summary>
+    <div class="detail-content">
+      <pre><code># Check Node.js app is running
+pm2 status
+
+# Check Nginx error logs
+sudo tail -f /var/log/nginx/error.log
+
+# Verify proxy target
+curl http://127.0.0.1:3000/health
+
+# Restart both
+pm2 restart olq
+sudo systemctl restart nginx</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>JWT Token Errors</strong></summary>
+    <div class="detail-content">
+      <pre><code># Common causes:
+# 1. JWT_SECRET changed -> all existing tokens invalid -> users must re-login
+# 2. Token expired -> access token expires in 15 min by default
+# 3. Invalid token -> check JWT_SECRET matches between sessions
+
+# Clear session and re-login
+# Or use /auth/refresh-token endpoint</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>PM2 Crashed</strong></summary>
+    <div class="detail-content">
+      <pre><code># View crash logs
+pm2 logs olq --err
+
+# Check PM2 status
+pm2 status
+
+# Restart with increased memory
+pm2 start src/app.js --name olq --max-memory-restart 500M
+
+# View detailed error
+pm2 show olq</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>Migration Errors</strong></summary>
+    <div class="detail-content">
+      <pre><code># Check which migrations ran
+npx sequelize-cli db:migrate:status
+
+# Undo specific migration
+npx sequelize-cli db:migrate:undo --name 20240101000007-create-certificates.js
+
+# Check Sequelize meta table
+psql -U postgres -d online_quiz_db -c "SELECT * FROM SequelizeMeta;"</code></pre>
+    </div>
+  </details>
+</section>
+
+<!-- Maintenance -->
+<section class="section" id="maintenance">
+  <h2>Maintenance Guide</h2>
+  <h3>Regular Tasks</h3>
+  <div class="overview-grid">
+    <div class="overview-card"><h4>Daily</h4><p>Monitor logs: <code>pm2 logs olq</code>. Check disk space.</p></div>
+    <div class="overview-card"><h4>Weekly</h4><p>Database backup. Review error logs. Update SSL certs if needed.</p></div>
+    <div class="overview-card"><h4>Monthly</h4><p>System updates (<code>apt update && apt upgrade</code>). Check PostgreSQL performance.</p></div>
+    <div class="overview-card"><h4>Quarterly</h4><p>Review and archive old logs. Update Node.js and npm packages.</p></div>
+  </div>
+  <h3>Backup Strategy</h3>
+  <pre><code># Automated daily backup with cron
+0 2 * * * pg_dump -U postgres -d online_quiz_db > /backups/olq_$(date +%Y%m%d).sql
+
+# Keep 30 days of backups
+0 2 * * * find /backups -name "olq_*.sql" -mtime +30 -delete
+
+# Or use custom format for faster restores
+0 3 * * * pg_dump -U postgres -Fc -d online_quiz_db > /backups/olq_$(date +%Y%m%d).dump</code></pre>
+  <h3>Log Rotation</h3>
+  <p>Winston logs are written to <code>logs/error.log</code> and <code>logs/combined.log</code>. Configure log rotation:</p>
+  <pre><code># Using logrotate
+sudo nano /etc/logrotate.d/olq
+
+/var/www/online-quiz-system/logs/*.log {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}</code></pre>
+  <h3>Updating the Application</h3>
+  <pre><code># Pull latest code
+git pull origin main
+
+# Install new dependencies
+npm ci --only=production
+
+# Run new migrations
+npm run db:migrate
+
+# Restart application
+pm2 restart olq</code></pre>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <h2>Frequently Asked Questions</h2>
+  <details>
+    <summary><strong>How do I reset the admin password?</strong></summary>
+    <div class="detail-content">
+      <pre><code># Direct database update
+psql -U postgres -d online_quiz_db
+UPDATE users SET password = '$...' WHERE username = 'superadmin';
+\q
+# Generate hash using: node -e "console.log(require('bcryptjs').hashSync('NewPass123', 12))"</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary><strong>How do I add a new institute?</strong></summary>
+    <div class="detail-content">
+      <p>Log in as Super Admin and navigate to <code>/admin/institutes</code>. Use the form to create a new institute and select a plan.</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>How do I add bulk questions?</strong></summary>
+    <div class="detail-content">
+      <p>Download the sample CSV from <code>/public/sample-questions.csv</code>, populate your questions, then use the bulk upload feature at <code>/questions/bulk-upload</code> (requires a destination bank).</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>Can I change the exam duration after creation?</strong></summary>
+    <div class="detail-content">
+      <p>Currently, exam duration is set at creation. To change it, you would need to modify the database record directly or implement an edit feature in the controller.</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>How do I reset a student's exam attempt?</strong></summary>
+    <div class="detail-content">
+      <p>Teachers and admins can use the Reset button on the exam details page (<code>/exams/:id</code>). This deletes all attempts and results for that exam, allowing students to re-attempt.</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>How does certificate verification work?</strong></summary>
+    <div class="detail-content">
+      <p>Each certificate has a unique verification code and QR code. Anyone can verify a certificate at the public endpoint <code>/results/verify/:code</code> without authentication.</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>What happens if a student loses internet during an exam?</strong></summary>
+    <div class="detail-content">
+      <p>The exam has an auto-save feature (<code>POST /exams/answers/save</code>) triggered periodically. When the student reconnects, they can continue from where they left off. The browser also stores answers locally.</p>
+    </div>
+  </details>
+  <details>
+    <summary><strong>How do I change the application port?</strong></summary>
+    <div class="detail-content">
+      <p>Update the <code>PORT</code> variable in <code>.env</code>. If using Docker, update the port mapping in <code>docker-compose.yml</code> as well.</p>
+    </div>
+  </details>
+</section>
+
+<!-- Command Reference -->
+<section class="section" id="commands">
+  <h2>Command Reference</h2>
+  <h3>Git Commands</h3>
+  <pre><code>git clone &lt;repo-url&gt;                   # Clone repository
+git pull origin main                  # Pull latest changes
+git checkout -b feature/name          # Create feature branch
+git add .                             # Stage all changes
+git commit -m "message"              # Commit changes
+git push origin main                  # Push to remote</code></pre>
+
+  <h3>Node.js / npm Commands</h3>
+  <pre><code>npm install                           # Install dependencies
+npm ci --only=production              # Clean install (production)
+npm run dev                           # Start with nodemon
+npm start                             # Start production
+npm run test                          # Run tests
+npm run lint                          # Run ESLint
+npm run db:migrate                    # Run migrations
+npm run db:migrate:undo              # Undo last migration
+npm run db:seed                       # Run seeders
+npm run db:reset                      # Reset + migrate + seed</code></pre>
+
+  <h3>PostgreSQL Commands</h3>
+  <pre><code>psql -U postgres                      # Connect to PostgreSQL
+\l                                    # List databases
+\c online_quiz_db                     # Connect to database
+\dt                                   # List tables
+\d table_name                         # Describe table
+\q                                    # Quit
+SELECT * FROM SequelizeMeta;         # List ran migrations
+createdb -U postgres online_quiz_db  # Create database
+dropdb -U postgres online_quiz_db    # Drop database</code></pre>
+
+  <h3>Docker Commands</h3>
+  <pre><code>docker-compose up -d                  # Start containers
+docker-compose down                   # Stop containers
+docker-compose logs -f                # View logs
+docker-compose exec app sh            # Shell into container
+docker-compose up -d --build          # Rebuild and start
+docker system prune -a                # Clean everything</code></pre>
+
+  <h3>PM2 Commands</h3>
+  <pre><code>pm2 start src/app.js --name olq      # Start app
+pm2 status                            # Show status
+pm2 logs olq                         # View logs
+pm2 monit                            # Monitor dashboard
+pm2 restart olq                      # Restart
+pm2 reload olq                       # Zero-downtime reload
+pm2 stop olq                         # Stop
+pm2 delete olq                       # Remove from PM2
+pm2 save                             # Save process list
+pm2 startup                          # Startup on boot
+pm2 show olq                         # Detailed info</code></pre>
+
+  <h3>Nginx Commands</h3>
+  <pre><code>sudo systemctl start nginx            # Start Nginx
+sudo systemctl stop nginx             # Stop Nginx
+sudo systemctl restart nginx          # Restart Nginx
+sudo systemctl status nginx           # Check status
+sudo nginx -t                        # Test configuration
+sudo tail -f /var/log/nginx/error.log # View error log</code></pre>
+
+  <h3>SSL / Certbot Commands</h3>
+  <pre><code>sudo certbot --nginx -d domain.com   # Get SSL cert
+sudo certbot renew                    # Renew certificates
+sudo certbot renew --dry-run         # Test renewal
+sudo certbot certificates            # List certificates</code></pre>
+
+  <h3>System Commands</h3>
+  <pre><code># Ubuntu/Debian
+sudo apt update && sudo apt upgrade -y
+sudo systemctl status postgresql
+
+# Process management
+netstat -ano | findstr :3000         # Windows: find port
+ps aux | grep node                   # Linux: find node process
+kill -9 &lt;PID&gt;                       # Force kill process</code></pre>
+</section>
+
+<!-- Appendix -->
+<section class="section" id="appendix">
+  <h2>Appendix</h2>
+  <h3>Useful Links</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Resource</th><th>URL</th></tr></thead><tbody>
+      <tr><td>Node.js</td><td><a href="https://nodejs.org/" target="_blank">https://nodejs.org/</a></td></tr>
+      <tr><td>Express.js</td><td><a href="https://expressjs.com/" target="_blank">https://expressjs.com/</a></td></tr>
+      <tr><td>PostgreSQL</td><td><a href="https://www.postgresql.org/" target="_blank">https://www.postgresql.org/</a></td></tr>
+      <tr><td>Sequelize</td><td><a href="https://sequelize.org/" target="_blank">https://sequelize.org/</a></td></tr>
+      <tr><td>EJS</td><td><a href="https://ejs.co/" target="_blank">https://ejs.co/</a></td></tr>
+      <tr><td>Bootstrap 5</td><td><a href="https://getbootstrap.com/" target="_blank">https://getbootstrap.com/</a></td></tr>
+      <tr><td>Chart.js</td><td><a href="https://www.chartjs.org/" target="_blank">https://www.chartjs.org/</a></td></tr>
+      <tr><td>DataTables</td><td><a href="https://datatables.net/" target="_blank">https://datatables.net/</a></td></tr>
+      <tr><td>SweetAlert2</td><td><a href="https://sweetalert2.github.io/" target="_blank">https://sweetalert2.github.io/</a></td></tr>
+      <tr><td>Helmet</td><td><a href="https://helmetjs.github.io/" target="_blank">https://helmetjs.github.io/</a></td></tr>
+      <tr><td>JWT</td><td><a href="https://jwt.io/" target="_blank">https://jwt.io/</a></td></tr>
+      <tr><td>PM2</td><td><a href="https://pm2.keymetrics.io/" target="_blank">https://pm2.keymetrics.io/</a></td></tr>
+      <tr><td>Nodemailer</td><td><a href="https://nodemailer.com/" target="_blank">https://nodemailer.com/</a></td></tr>
+      <tr><td>PDFKit</td><td><a href="https://pdfkit.org/" target="_blank">https://pdfkit.org/</a></td></tr>
+      <tr><td>Docker</td><td><a href="https://www.docker.com/" target="_blank">https://www.docker.com/</a></td></tr>
+      <tr><td>Certbot</td><td><a href="https://certbot.eff.org/" target="_blank">https://certbot.eff.org/</a></td></tr>
+    </tbody></table>
+  </div>
+
+  <h3>Project Information</h3>
+  <div class="table-wrapper">
+    <table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Name</td><td>Online Quiz System (OLQ)</td></tr>
+      <tr><td>Version</td><td>1.0.0</td></tr>
+      <tr><td>License</td><td>MIT</td></tr>
+      <tr><td>Author</td><td>OLQ Team</td></tr>
+      <tr><td>Node Engine</td><td>18+</td></tr>
+      <tr><td>Database</td><td><code>online_quiz_db</code> (PostgreSQL)</td></tr>
+      <tr><td>Default Port</td><td>3000</td></tr>
+      <tr><td>Database Tables</td><td>23 (22 app + 1 session)</td></tr>
+      <tr><td>Total Models</td><td>22</td></tr>
+      <tr><td>Total Views</td><td>37 EJS templates</td></tr>
+      <tr><td>Total Routes</td><td>70+ endpoints</td></tr>
+      <tr><td>User Roles</td><td>4 (super_admin, institute_admin, teacher, student)</td></tr>
+      <tr><td>Question Types</td><td>8 (MCQ, Multiple Select, True/False, Fill Blank, Match, Descriptive, Coding, Numerical)</td></tr>
+      <tr><td>Package Manager</td><td>npm</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+</main>
+
+<script>
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+}
+
+// Initialize theme
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Scroll to section
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Update active link
+    document.querySelectorAll('.sidebar-link, .sidebar-sublink').forEach(a => a.classList.remove('active'));
+    const link = document.querySelector(.sidebar-link[onclick*=""], .sidebar-sublink[onclick*=""]);
+    if (link) link.classList.add('active');
+    // Close sidebar on mobile
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+// Copy code buttons
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('pre').forEach(pre => {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+      const code = pre.querySelector('code');
+      const text = code ? code.textContent : pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    };
+    pre.appendChild(btn);
+  });
+});
+
+// Search docs
+function searchDocs(query) {
+  const sections = document.querySelectorAll('.section');
+  const q = query.toLowerCase().trim();
+  sections.forEach(section => {
+    if (!q) {
+      section.style.display = '';
+      return;
+    }
+    const text = section.textContent.toLowerCase();
+    const id = section.id.toLowerCase();
+    const match = text.includes(q) || id.includes(q);
+    section.style.display = match ? '' : 'none';
+  });
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.key === '/' && e.target.tagName !== 'INPUT') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchInput').blur();
+  }
+});
+
+// Highlight current section in sidebar on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.sidebar-link, .sidebar-sublink').forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(.sidebar-link[onclick*=""], .sidebar-sublink[onclick*=""]);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-80px 0px -60% 0px' });
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+});
+</script>
+
+</body>
+</html>

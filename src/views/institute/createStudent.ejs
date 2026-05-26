@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Add New Student</h1>
+      <form action="/institute/students" method="POST" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="firstName">First Name</label>
+          <input type="text" class="form-control" id="firstName" name="firstName" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="lastName">Last Name</label>
+          <input type="text" class="form-control" id="lastName" name="lastName" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" class="form-control" id="username" name="username" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-control" id="password" name="password" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" class="form-control" id="email" name="email" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="rollNumber">Roll Number</label>
+          <input type="text" class="form-control" id="rollNumber" name="rollNumber" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="classId">Class</label>
+          <select class="form-control" id="classId" name="classId">
+            <option value="">Select Class</option>
+            <% (classes || []).forEach(cls => { %>
+              <option value="<%= cls.id %>"><%= cls.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Create Student</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

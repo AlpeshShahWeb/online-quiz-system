@@ -1,0 +1,76 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <!-- Page Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-0">Edit User</h1>
+          <p class="text-muted mb-0">Modify user details.</p>
+        </div>
+        <a href="/admin/users" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-2"></i>Back to Users
+        </a>
+      </div>
+
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body">
+          <form action="/admin/users/<%= user.id %>" method="POST">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Username</label>
+                <input type="text" name="username" class="form-control" value="<%= user.username %>" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Name</label>
+                <input type="text" name="name" class="form-control" value="<%= user.firstName %> <%= user.lastName %>" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Email</label>
+                <input type="email" name="email" class="form-control" value="<%= user.email %>" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Leave blank to keep unchanged">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Role</label>
+                <select name="roleId" class="form-select" required>
+                  <% if (roles && roles.length) { %>
+                    <% roles.forEach(role => { %>
+                      <option value="<%= role.id %>" <%= user.role && user.role.id === role.id ? 'selected' : '' %>><%= role.name %></option>
+                    <% }); %>
+                  <% } %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Institute (optional)</label>
+                <select name="instituteId" class="form-select">
+                  <option value="" <%= !user.institute ? 'selected' : '' %>>— None —</option>
+                  <% if (institutes && institutes.length) { %>
+                    <% institutes.forEach(inst => { %>
+                      <option value="<%= inst.id %>" <%= user.institute && user.institute.id === inst.id ? 'selected' : '' %>><%= inst.name %></option>
+                    <% }); %>
+                  <% } %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Status</label>
+                <select name="isActive" class="form-select">
+                  <option value="true" <%= user.isActive ? 'selected' : '' %>>Active</option>
+                  <option value="false" <%= !user.isActive ? 'selected' : '' %>>Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-4 d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary px-4">Update User</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

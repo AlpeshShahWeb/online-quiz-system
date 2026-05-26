@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="d-flex">
+  <%- include('../partials/sidebar') %>
+  <main class="main-content flex-grow-1">
+    <div class="container-fluid py-4">
+      <h1 class="h3 mb-4">Create Question Bank</h1>
+      <form action="/questions/banks" method="POST" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="name">Bank Name</label>
+          <input type="text" class="form-control" id="name" name="name" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="category">Category</label>
+          <input type="text" class="form-control" id="category" name="category" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="subjectId">Subject</label>
+          <select class="form-control" id="subjectId" name="subjectId">
+            <option value="">Select Subject</option>
+            <% (subjects || []).forEach(s => { %>
+              <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success">Create Bank</button>
+          <a href="/questions/banks" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

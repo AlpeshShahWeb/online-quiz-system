@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/sidebar') %>
+
+<main class="main-content flex-grow-1">
+  <div class="container-fluid py-4">
+    <h1 class="h3 mb-4">Edit Questions – <%= exam.title %></h1>
+    
+    <form action="/exams/<%= exam.id %>/edit-questions" method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Select Questions</label>
+        <div class="question-checkboxes">
+          <% if (allQuestions.length === 0) { %>
+            <p class="text-muted">No questions available. <a href="/questions/create?bankId=">Create one</a>.</p>
+          <% } else { %>
+            <% allQuestions.forEach(q => { %>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="questionIds[]" value="<%= q.id %>" <%= selectedIds.includes(q.id) ? 'checked' : '' %>>
+                <label class="form-check-label"><%= q.questionText %> (<%= q.questionType %>)</label>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/exams/<%= exam.id %>" class="btn btn-secondary ms-2">Back to Exam</a>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/scripts') %>
